@@ -1,6 +1,6 @@
 {
   "name": "@briananders/pageweight",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Simple node package that calculates the overall weight of a webpage on initial load without click interactions.",
   "type": "module",
   "main": "./dist/index.js",
