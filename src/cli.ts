@@ -1,3 +1,4 @@
+import { MAX_VIEWPORT_DIMENSION, MAX_TIMER_MS } from './validation.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -69,6 +70,7 @@ const BUDGET_OPTION_TO_RULE: Record<BudgetOptionKey, BudgetRuleKey> = {
 export class CliValidationError extends Error {
   readonly hint: string | undefined;
 
+  /** Preserve a validation error and the usage hint shown to the CLI caller. */
   constructor(message: string, hint?: string) {
     super(message);
     this.name = 'CliValidationError';
@@ -109,6 +111,12 @@ function splitInlineFlag(arg: string): { flag: string; inlineValue: string | nul
     flag: arg.slice(0, equalsIndex),
     inlineValue: arg.slice(equalsIndex + 1),
   };
+}
+
+/** Parse a complete integer token; partial values such as 360px must not silently change meaning. */
+function parseIntegerToken(token: string): number {
+  if (!/^\d+$/.test(token)) return Number.NaN;
+  return Number(token);
 }
 
 /**
@@ -183,11 +191,11 @@ export function parseArgs(argv: readonly string[]): CliOptions {
       continue;
     }
     if (flag === '--timeout' || flag === '-t') {
-      options.timeout = parseInt(resolveValue(), 10);
+      options.timeout = parseIntegerToken(resolveValue());
       continue;
     }
     if (flag === '--height') {
-      options.height = parseInt(resolveValue(), 10);
+      options.height = parseIntegerToken(resolveValue());
       continue;
     }
 
@@ -200,11 +208,12 @@ export function parseArgs(argv: readonly string[]): CliOptions {
     throw new CliValidationError(`Unknown option: ${arg}`);
   }
 
+  if (positional.length > 2) throw new CliValidationError('Unexpected positional arguments after viewport width.');
   if (positional[0] !== undefined) {
     options.url = positional[0];
   }
   if (positional[1] !== undefined) {
-    options.width = parseInt(positional[1], 10);
+    options.width = parseIntegerToken(positional[1]);
   }
 
   return options;
@@ -310,14 +319,14 @@ export function validateOptions(options: CliOptions): {
 
   const normalizedUrl = normalizeUrl(options.url);
 
-  if (options.width === null || Number.isNaN(options.width) || options.width <= 0) {
+  if (options.width === null || !Number.isSafeInteger(options.width) || options.width <= 0 || options.width > MAX_VIEWPORT_DIMENSION) {
     throw new CliValidationError(
       'Error: Viewport width must be a positive integer.',
       'Run "pageweight --help" for usage information.'
     );
   }
 
-  if (options.height !== null && (Number.isNaN(options.height) || options.height <= 0)) {
+  if (options.height !== null && (!Number.isSafeInteger(options.height) || options.height <= 0 || options.height > MAX_VIEWPORT_DIMENSION)) {
     throw new CliValidationError('Error: Viewport height must be a positive integer.');
   }
 
@@ -327,7 +336,7 @@ export function validateOptions(options: CliOptions): {
     );
   }
 
-  if (Number.isNaN(options.timeout) || options.timeout <= 0) {
+  if (!Number.isSafeInteger(options.timeout) || options.timeout <= 0 || options.timeout > MAX_TIMER_MS) {
     throw new CliValidationError('Error: Timeout must be a positive number.');
   }
 

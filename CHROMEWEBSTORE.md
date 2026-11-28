@@ -126,7 +126,7 @@ Build and package the clean Chrome Web Store submission ZIP:
 npm run package:extension
 ```
 
-Upload the generated `release/pageweight-v2.0.0.zip` archive to the Chrome Web Store Developer Dashboard. The packager excludes source maps (`*.map`), tests, build configs, documentation, and store graphics.
+Upload the generated `release/pageweight-v<version>.zip` archive to the Chrome Web Store Developer Dashboard. The packager excludes source maps (`*.map`), tests, build configs, documentation, and store graphics.
 
 ## Version History
 
@@ -138,3 +138,5 @@ Upload the generated `release/pageweight-v2.0.0.zip` archive to the Chrome Web S
 
 ### Known Issues / Limitations
 Chrome displays its standard debugging infobar while a scan is actively running because `debugger` is attached for exact cross-origin wire transfer sizes. The extension detaches immediately after each scan finishes.
+
+Automatic main/master submissions, shared npm/Chrome versioning, OAuth setup, and agent deployment commands are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Google review still controls store availability.

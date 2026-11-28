@@ -1,3 +1,4 @@
+import { validateAssets } from './validation.ts';
 import { formatBytes, truncateUrl } from './classify.ts';
 import type {
   Asset,
@@ -24,13 +25,17 @@ function pluralize(count: number, singular: string, plural: string): string {
  * Sum the transfer size in bytes across an array of assets.
  */
 export function calculateTotalSize(assets: readonly Asset[]): number {
-  return assets.reduce((sum, asset) => sum + asset.size, 0);
+  validateAssets(assets);
+  const total = assets.reduce((sum, asset) => sum + asset.size, 0);
+  if (!Number.isSafeInteger(total)) throw new RangeError('Total bytes exceed the safe integer range.');
+  return total;
 }
 
 /**
  * Group assets by resource type, sort each group largest-first, and order groups by descending total size.
  */
 export function groupAndSort(assets: readonly Asset[]): GroupedAssets {
+  validateAssets(assets);
   const grouped: Partial<Record<ResourceType, Asset[]>> = {};
 
   for (const asset of assets) {

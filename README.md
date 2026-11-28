@@ -409,7 +409,7 @@ Build and package a clean Chrome Web Store submission ZIP (no source maps or dev
 npm run package:extension
 ```
 
-This creates `release/pageweight-v2.0.0.zip`. Store listing copy, permission justifications, privacy policy (`docs/privacy.html`), and store graphics (`store-assets/`) are tracked in `CHROMEWEBSTORE.md`.
+This creates `release/pageweight-v<version>.zip`. Store listing copy, permission justifications, privacy policy (`docs/privacy.html`), and store graphics (`store-assets/`) are tracked in `CHROMEWEBSTORE.md`.
 
 ## Development
 
@@ -435,19 +435,19 @@ Useful scripts:
 npm run typecheck          # Strict TypeScript checks across src/, test/, scripts/, and extension/
 npm run build              # Compile CLI/library from src/ to dist/ and set executable bin permissions
 npm run build:extension    # Compile and stage the Chrome extension into dist-extension/
-npm run package:extension  # Build and zip release/pageweight-v2.0.0.zip for Chrome Web Store
+npm run package:extension  # Build and zip release/pageweight-v<version>.zip for Chrome Web Store
 npm run build:all          # Build both CLI/library and Chrome extension
 npm test                   # Build everything, package extension, and run the full automated test suite
 ```
 
 ### Publishing to npm
 
-The package is configured for public scoped publishing (`publishConfig.access = "public"`), runs `npm run typecheck && npm test` automatically via `prepublishOnly`, and includes `.github/workflows/publish.yml` to publish with npm provenance when a GitHub Release is published (requires an `NPM_TOKEN` repository secret). To publish manually:
+The package is configured for public scoped publishing (`publishConfig.access = "public"`), runs `npm run typecheck && npm test` automatically via `prepublishOnly`, and includes `.github/workflows/publish.yml` to publish tested main commits with npm provenance using trusted publishing or the `NPM_TOKEN` repository secret. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for version stamping, credentials, retries and Chrome submission. For a local package check:
 
 ```bash
 npm login
 npm pack --dry-run
-npm publish
+npm pack --dry-run
 ```
 
 ## Contributing
@@ -465,3 +465,16 @@ Please open an [issue](https://github.com/briananders/pageweight/issues) first i
 ## License
 
 This project is licensed under the [ISC License](https://opensource.org/licenses/ISC).
+
+Versioning and automated deployment are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Install the local commit hooks after cloning with `python3 scripts/version.py --install`. Tested main commits publish through `.github/workflows/publish.yml` once the documented account and runner prerequisites are configured.
+
+
+The required local, CI and exact-revision publishing gate is `bash scripts/check.sh`. AGENTS.md requires regression-first TDD, descriptive function comments, simple domain names, preserved assertions, and current README.md and MEMORY.md. The source gate rejects uncommented named functions and requires both documents in a code-changing diff; it checks presence, not the truth of documentation or comment quality. Install tracked hooks in each clone with `python3 scripts/version.py --install`. Use `QUALITY_BASE=<base-commit> bash scripts/check.sh` to check documentation continuity for a revision range. Keep coverage floors intact and add meaningful failure and output assertions when changing behavior.
+
+Use Node 26, run `npm ci`, install Puppeteer Chromium with `npx puppeteer browsers install chrome`, then run `bash scripts/check.sh`. This includes release-policy checks, both TypeScript configurations, production builds, extension packaging, contract/storage tests, real browser scans and the five required responsive widths. Node coverage includes all src/**/*.ts and enforces 95% lines, 90% branches and 95% functions. Browser-serialized callbacks execute in Chromium, whose coverage is not attributed to the Node process; browser behavior and extension adapters have separate integration tests.
+
+
+The Node quality gate runs `npm audit --audit-level=moderate` before product checks. Dependency updates must retain the behavioral and coverage gates; an audit outage or moderate-or-higher finding blocks publication.
+
+
+Programmatic assets require supported resource types, nonempty URLs and nonnegative safe integer byte counts. Viewports are integers from 1 through 16384; timer values must fit JavaScript timers. Unknown budget rules and malformed sizes fail, while null/undefined optional rules remain unset. The shared browser collector counts each completed request once and rejects a scan above 10,000 requests instead of returning partial totals. Infinite scrolling stops at its deadline. Corrupt extension session reports are discarded rather than displayed as valid measurements.

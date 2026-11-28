@@ -48,7 +48,7 @@ export function formatBytes(bytes: number): string {
 
   const rawIndex = Math.floor(Math.log(bytes) / Math.log(1024));
   // Clamp to the largest supported unit so multi-terabyte values do not produce undefined units.
-  const unitIndex = Math.min(rawIndex, BYTE_UNITS.length - 1);
+  const unitIndex = Math.max(0, Math.min(rawIndex, BYTE_UNITS.length - 1));
   const value = bytes / Math.pow(1024, unitIndex);
   const unit = BYTE_UNITS[unitIndex];
 
@@ -59,12 +59,16 @@ export function formatBytes(bytes: number): string {
  * Extract the lowercase file extension from a URL, ignoring query parameters and fragments.
  */
 function extractFileExtension(resourceUrl: string): string {
-  const withoutQuery = resourceUrl.split('?')[0] ?? '';
-  const withoutFragment = withoutQuery.split('#')[0] ?? '';
-  const segments = withoutFragment.split('.');
-  const lastSegment = segments[segments.length - 1] ?? '';
-
-  return lastSegment.toLowerCase();
+  let pathname = resourceUrl.split(/[?#]/)[0] ?? '';
+  try {
+    pathname = new URL(resourceUrl).pathname;
+  } catch {
+    // Relative paths remain useful in reports; only their last segment has an extension.
+  }
+  const filename = pathname.split('/').pop() ?? '';
+  const dotIndex = filename.lastIndexOf('.');
+  if (dotIndex < 0) return '';
+  return filename.slice(dotIndex + 1).toLowerCase();
 }
 
 /**
@@ -97,9 +101,8 @@ export function classifyResource(
   if (normalizedMime.includes('json')) {
     return 'JSON';
   }
-  if (normalizedMime.includes('xml') || normalizedMime.includes('svg')) {
-    return 'Image';
-  }
+  if (normalizedMime.includes('svg')) return 'Image';
+  if (normalizedMime.includes('xml')) return 'XML';
   if (normalizedMime.includes('image')) {
     return 'Image';
   }
@@ -125,10 +128,12 @@ export function classifyResource(
  * Truncate a URL with an ellipsis when it exceeds the requested maximum display length.
  */
 export function truncateUrl(resourceUrl: string, maxLength = 80): string {
+  if (!Number.isSafeInteger(maxLength) || maxLength < 0) throw new RangeError('Display length must be a nonnegative safe integer.');
   if (resourceUrl.length <= maxLength) {
     return resourceUrl;
   }
 
+  if (maxLength <= 3) return '.'.repeat(maxLength);
   return resourceUrl.substring(0, maxLength - 3) + '...';
 }
 
@@ -137,7 +142,7 @@ export function truncateUrl(resourceUrl: string, maxLength = 80): string {
  */
 export function parseSizeString(sizeInput: string | number): number {
   if (typeof sizeInput === 'number') {
-    if (!Number.isFinite(sizeInput) || sizeInput < 0) {
+    if (!Number.isFinite(sizeInput) || sizeInput < 0 || sizeInput > Number.MAX_SAFE_INTEGER) {
       throw new Error(
         `Invalid size format: "${sizeInput}". Use a non-negative number optionally followed by B, KB, MB, or GB (e.g. 1MB, 500KB, 2.5MB).`
       );
@@ -161,5 +166,7 @@ export function parseSizeString(sizeInput: string | number): number {
   }
 
   const multiplier = SIZE_MULTIPLIERS[unit] ?? 1;
-  return Math.floor(numericValue * multiplier);
+  const bytes = Math.floor(numericValue * multiplier);
+  if (!Number.isSafeInteger(bytes)) throw new RangeError('Size exceeds the safe integer byte range.');
+  return bytes;
 }

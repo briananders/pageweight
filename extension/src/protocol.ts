@@ -1,3 +1,5 @@
+import { buildAnalyzeResult } from '../../src/network.ts';
+import { isRecord } from '../../src/validation.ts';
 import type { AnalyzeResult } from '../../src/types.ts';
 
 export const SCAN_PORT_NAME = 'pageweight-scan';
@@ -21,7 +23,7 @@ export const DEFAULT_SCAN_OPTIONS: ExtensionScanOptions = {
 };
 
 /**
- * Persisted report payload stored in chrome.storage.local for instant panel restoration.
+ * Report payload kept in ephemeral session storage for instant panel restoration.
  */
 export interface StoredReport {
   result: AnalyzeResult;
@@ -83,4 +85,31 @@ export interface ActiveTabResponse {
   url: string;
   title: string;
   analyzable: boolean;
+}
+
+export const MAX_WAIT_AFTER_SCROLL_MS = 10000;
+
+/** Normalize untrusted persisted settings and runtime messages using the same bounded scan policy. */
+export function normalizeScanOptions(value: unknown): ExtensionScanOptions {
+  if (!isRecord(value)) return { ...DEFAULT_SCAN_OPTIONS };
+  const options = { ...DEFAULT_SCAN_OPTIONS };
+  if (typeof value.scroll === 'boolean') options.scroll = value.scroll;
+  if (typeof value.bypassCache === 'boolean') options.bypassCache = value.bypassCache;
+  if (typeof value.waitAfterScrollMs === 'number' && Number.isFinite(value.waitAfterScrollMs)) {
+    options.waitAfterScrollMs = Math.min(MAX_WAIT_AFTER_SCROLL_MS, Math.max(0, Math.floor(value.waitAfterScrollMs)));
+  }
+  return options;
+}
+
+/** Verify stored result totals against their assets instead of trusting mutable cached summary fields. */
+export function isStoredReport(value: unknown): value is StoredReport {
+  if (!isRecord(value) || !isRecord(value.result) || typeof value.scannedAt !== 'string' || !Number.isFinite(Date.parse(value.scannedAt))) return false;
+  const result = value.result;
+  if (typeof result.url !== 'string' || !isRecord(result.viewport) || !Array.isArray(result.assets)) return false;
+  try {
+    const checked = buildAnalyzeResult(result.url, result.viewport as unknown as AnalyzeResult['viewport'], result.assets);
+    return result.totalSize === checked.totalSize && result.totalSizeFormatted === checked.totalSizeFormatted && result.requestCount === checked.requestCount;
+  } catch {
+    return false;
+  }
 }

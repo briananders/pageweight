@@ -2,11 +2,12 @@ import type { Viewport } from '../../src/types.ts';
 import {
   buildAnalyzeResult,
   createNetworkCollector,
+  finalizeNetworkCollector,
   handleCdpNetworkEvent,
   isAnalyzableUrl,
 } from './collector.ts';
 import {
-  DEFAULT_SCAN_OPTIONS,
+  normalizeScanOptions,
   SCAN_PORT_NAME,
   type ActiveTabRequest,
   type ActiveTabResponse,
@@ -20,24 +21,6 @@ import { getScanLock, saveLatestReport, setScanLock } from './storage.ts';
 const CDP_PROTOCOL_VERSION = '1.3';
 const LOAD_TIMEOUT_MS = 30000;
 const NETWORK_SETTLE_MS = 1000;
-const MAX_WAIT_AFTER_SCROLL_MS = 10000;
-
-/**
- * Clamp user-supplied post-scroll delay into a safe bounded range.
- */
-function clampWaitAfterScroll(rawValue: unknown): number {
-  if (typeof rawValue !== 'number' || !Number.isFinite(rawValue)) {
-    return DEFAULT_SCAN_OPTIONS.waitAfterScrollMs;
-  }
-  if (rawValue < 0) {
-    return 0;
-  }
-  if (rawValue > MAX_WAIT_AFTER_SCROLL_MS) {
-    return MAX_WAIT_AFTER_SCROLL_MS;
-  }
-  return Math.floor(rawValue);
-}
-
 /**
  * Configure the Chrome side panel to open when the toolbar action icon is clicked.
  */
@@ -217,7 +200,7 @@ async function analyzeActiveTab(
     const refreshedTab = await chrome.tabs.get(tabId);
     const finalUrl = refreshedTab.url ?? targetUrl;
 
-    const result = buildAnalyzeResult(finalUrl, viewport, collector.assets);
+    const result = buildAnalyzeResult(finalUrl, viewport, finalizeNetworkCollector(collector));
     const report: StoredReport = {
       result,
       scannedAt: new Date().toISOString(),
@@ -255,11 +238,7 @@ async function handleStartScan(
 
   await setScanLock('running');
   try {
-    const scanOptions: ExtensionScanOptions = {
-      scroll: message.options?.scroll ?? DEFAULT_SCAN_OPTIONS.scroll,
-      bypassCache: message.options?.bypassCache ?? DEFAULT_SCAN_OPTIONS.bypassCache,
-      waitAfterScrollMs: clampWaitAfterScroll(message.options?.waitAfterScrollMs),
-    };
+    const scanOptions = normalizeScanOptions(message.options);
     const report = await analyzeActiveTab(port, scanOptions);
     safePostPortMessage(port, { type: 'SCAN_COMPLETE', report });
   } catch (error) {

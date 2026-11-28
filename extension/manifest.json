@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pageweight",
-  "version": "2.0.0",
+  "version": "3.0.1",
   "description": "Measure webpage transfer weight on initial load, inspect assets by type, enforce size budgets, and export reports.",
   "author": "Brian Anders",
   "homepage_url": "https://briananders.com",

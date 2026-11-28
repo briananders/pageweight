@@ -1,3 +1,4 @@
+import { validateAssets, validateBudgets } from './validation.ts';
 import { formatBytes, parseSizeString, truncateUrl } from './classify.ts';
 import { calculateTotalSize } from './formatters.ts';
 import type {
@@ -138,10 +139,12 @@ export function checkBudgets(
   assets: readonly Asset[],
   budgets?: Budgets | null
 ): BudgetViolation[] {
+  validateAssets(assets);
   if (!budgets || typeof budgets !== 'object') {
     return [];
   }
 
+  validateBudgets(budgets);
   const violations: BudgetViolation[] = [];
 
   if (budgets.total !== null && budgets.total !== undefined) {

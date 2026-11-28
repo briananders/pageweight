@@ -1,0 +1,10 @@
+{
+  "anchor": "8090af6d232d753864e2d77d915c0182e5b18bc7",
+  "base": "3.0.0",
+  "json": [
+    "package.json",
+    "package-lock.json",
+    "extension/manifest.json"
+  ],
+  "plists": []
+}

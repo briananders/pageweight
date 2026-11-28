@@ -1,6 +1,6 @@
 {
   "name": "@briananders/pageweight",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Simple node package that calculates the overall weight of a webpage on initial load without click interactions.",
   "type": "module",
   "main": "./dist/index.js",
@@ -28,7 +28,7 @@
     "package:extension": "npm run build:extension && node scripts/package-extension.ts",
     "build:all": "npm run build && npm run build:extension",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.extension.json --noEmit",
-    "test": "npm run build:all && npm run package:extension && node --test test/*.test.ts",
+    "test": "npm run build:all && npm run package:extension && node --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 --test test/*.test.ts",
     "prepublishOnly": "npm run typecheck && npm test"
   },
   "repository": {

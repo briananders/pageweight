@@ -152,3 +152,26 @@ describe('analyze validation and end-to-end scrape', () => {
     }
   });
 });
+
+describe('bounded browser resource lifecycle', () => {
+  it('finishes an infinite-scroll page instead of keeping a browser open indefinitely', { timeout: 15000 }, async () => {
+    const server = http.createServer((_request, response) => {
+      response.writeHead(200, { 'Content-Type': 'text/html' });
+      response.end('<html><body style="height:100000px"><script>window.addEventListener("scroll", () => { document.body.style.height = (document.body.offsetHeight + 10000) + "px"; });</script></body></html>');
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address() as AddressInfo;
+    const startedAt = performance.now();
+    try {
+      const result = await analyze({ url: `http://127.0.0.1:${address.port}/`, width: 360, height: 600, timeout: 2000, waitAfterScroll: 0 });
+      assert.ok(performance.now() - startedAt < 10000, 'Scrolling exceeded its bounded work interval');
+      assert.equal(result.totalSize, result.assets.reduce((total, asset) => total + asset.size, 0));
+      assert.equal(result.requestCount, result.assets.length);
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close(error => {
+        if (error) reject(error);
+        else resolve();
+      }));
+    }
+  });
+});
