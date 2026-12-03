@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Multi-browser extension build infrastructure targeting Chrome, Edge, Firefox (placeholder), and Safari (placeholder).
+- Per-browser manifest merging from `manifests/base.json` with browser-specific overlays.
+- Deterministic ZIP packaging via fflate with sorted entries and fixed timestamps.
+- Per-browser npm scripts: `build:chrome`, `build:edge`, `build:firefox`, `build:safari`.
+- Safari Xcode project generation via `safari:xcode`.
+- Automatic git hook installation via npm `prepare` script.
+- GitHub Actions release workflow for tag-triggered releases with extension archives.
+- PRIVACY.md documenting zero-collection data practices.
+- CHANGELOG.md following Keep a Changelog format.
+
+### Changed
+
+- Extension builds now output to `dist-extension/<target>/` instead of `dist-extension/`.
+- TypeScript extension compilation uses intermediate `dist-extension-compiled/` directory.
+- Git hooks moved from `.githooks/` to `scripts/hooks/`.
+- Release ZIP archives now named `pageweight-<target>-v<version>.zip`.
+- Version injected at build time from package.json instead of tracked in extension/manifest.json.
+
+### Removed
+
+- `extension/manifest.json` source file (now generated at build time from manifests/).
+- `.githooks/` directory (replaced by `scripts/hooks/` with npm `prepare` auto-install).
+
+## [3.0.0] - 2026-11-28
+
+### Added
+
+- Manifest V3 Chrome Side Panel extension sharing the CLI classification, formatting, and budget engine.
+- Node.js CLI and typed TypeScript library for measuring webpage transfer size.
+- Multiple output formats: table, JSON, CSV.
+- Page weight budgets for CI/CD pipelines: total, per-type, and per-asset limits.
+- Programmatic API with ESM and Node 26 `require()` compatibility.
+- Chrome Web Store submission packaging.
+- Automated publishing via GitHub Actions for npm and Chrome Web Store.

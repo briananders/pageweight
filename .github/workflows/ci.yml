@@ -38,3 +38,11 @@ jobs:
 
       - name: Dry-run npm publish tarball
         run: npm pack --dry-run
+
+      - name: Upload extension archives
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-archives
+          path: release/*.zip
+          if-no-files-found: ignore

@@ -51,7 +51,7 @@ function readPngDimensions(filePath: string): { width: number; height: number } 
 }
 
 describe('extension security, privacy, and Chrome Web Store publish readiness', () => {
-  const distExtDir = path.resolve('dist-extension');
+  const distExtDir = path.resolve('dist-extension', 'chrome');
 
   it('contains zero outbound network calls, zero chrome.storage.sync, zero unsafe sinks, and zero source maps', () => {
     const files = walkFiles(distExtDir);
@@ -117,8 +117,16 @@ describe('extension security, privacy, and Chrome Web Store publish readiness', 
     const manifest = JSON.parse(
       fs.readFileSync(path.join(distExtDir, 'manifest.json'), 'utf-8')
     );
-    const zipPath = path.resolve('release', `pageweight-v${manifest.version}.zip`);
+    const zipPath = path.resolve('release', `pageweight-chrome-v${manifest.version}.zip`);
     assert.ok(fs.existsSync(zipPath), `Submission ZIP must exist at ${zipPath}`);
+
+    const archived = JSON.parse(execFileSync('unzip', ['-p', zipPath, 'manifest.json'], { encoding: 'utf-8' }));
+    const storeCopy = fs.readFileSync(path.resolve('CHROMEWEBSTORE.md'), 'utf-8');
+    assert.strictEqual(archived.version, fs.readFileSync('VERSION', 'utf-8').trim());
+    assert.strictEqual(archived.name, 'Pageweight');
+    assert.strictEqual(archived.description, 'Measure webpage transfer size in the Chrome side panel. Find the largest assets, check size budgets, and export reports.');
+    assert.ok(storeCopy.includes(`**Extension Name**\n${archived.name}\n`));
+    assert.ok(storeCopy.includes(`**Short Description**\n${archived.description}\n`));
 
     const listing = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf-8' })
       .split('\n')

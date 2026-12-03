@@ -124,9 +124,9 @@ class VersionTests(unittest.TestCase):
         """A developer's actual commit receives the predicted version."""
         (self.root / "scripts").mkdir()
         shutil.copy(SCRIPTS / "version.py", self.root / "scripts/version.py")
-        (self.root / ".githooks").mkdir()
-        hook = self.root / ".githooks/pre-commit"
-        hook.write_text((SCRIPTS.parent / ".githooks/pre-commit").read_text())
+        (self.root / "scripts/hooks").mkdir()
+        hook = self.root / "scripts/hooks/pre-commit"
+        hook.write_text((SCRIPTS.parent / "scripts/hooks/pre-commit").read_text())
         shutil.copy(SCRIPTS / "check-source.py", self.root / "scripts/check-source.py")
         for document in ["README.md", "MEMORY.md", "AGENTS.md", "DEPLOYMENT.md"]:
             (self.root / document).write_text("Test fixture contract\n")

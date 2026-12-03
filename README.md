@@ -378,22 +378,42 @@ if (violations.length > 0) {
 }
 ```
 
-## Chrome Extension
+## Browser Extension
 
-Pageweight also ships as a Manifest V3 Chrome Side Panel extension that shares the same classification, formatting, and budget engine as the CLI and library.
+Pageweight ships as a Manifest V3 Side Panel extension that shares the same classification, formatting, and budget engine as the CLI and library.
 
-### Build and Load Unpacked in Chrome
+### Supported Browsers
 
-1. Install dependencies and build the extension bundle:
+| Browser | Status | Notes |
+|---------|--------|-------|
+| Chrome  | Working | Full support via `chrome.debugger` and `chrome.sidePanel` |
+| Edge    | Working | Chromium-based, accepts Chrome manifests |
+| Firefox | Planned | Missing `debugger` and `sidePanel` APIs |
+| Safari  | Planned | Missing `debugger` and `sidePanel` APIs |
+
+### Building
+
+Build all browser targets at once, or a specific target:
 
 ```bash
 npm install
-npm run build:extension
+npm run build:extension                     # all targets
+npm run build:chrome                        # chrome only
+npm run build:edge                          # edge only
+npm run build:extension -- --target chrome --target edge  # multiple targets
 ```
 
-2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-3. Click **Load unpacked** and select the generated `dist-extension/` directory.
-4. Navigate to any `http://` or `https://` page and click the **Pageweight** toolbar icon to open the side panel.
+Each target outputs to `dist-extension/<target>/`.
+
+### Loading Unpacked
+
+**Chrome:** Open `chrome://extensions`, enable Developer mode, click Load unpacked, select `dist-extension/chrome/`.
+
+**Edge:** Open `edge://extensions`, enable Developer mode, click Load unpacked, select `dist-extension/edge/`.
+
+**Firefox:** Open `about:debugging#/runtime/this-firefox`, click Load Temporary Add-on, select `dist-extension/firefox/manifest.json`. (Placeholder — missing required APIs.)
+
+**Safari:** Run `npm run safari:xcode` on macOS, open the generated Xcode project, and enable the extension in Safari preferences. (Placeholder — missing required APIs.)
 
 ### How the Extension Works
 
@@ -401,19 +421,19 @@ npm run build:extension
 - All inspection runs strictly on-device with zero external servers, zero analytics, and a `connect-src 'none'` Content Security Policy. The latest scan report lives only in ephemeral browser session memory (`chrome.storage.session`, cleared on browser close or via **Clear Report**), while optional size budgets and scan checkboxes stay on-device in `chrome.storage.local`.
 - Reports can be copied to the clipboard or downloaded as a formatted text table, JSON, or CSV directly from the side panel.
 
-### Packaging for Chrome Web Store Submission
+### Packaging for Store Submission
 
-Build and package a clean Chrome Web Store submission ZIP (no source maps or dev files):
+Build and package deterministic ZIP archives for all store-submittable targets:
 
 ```bash
 npm run package:extension
 ```
 
-This creates `release/pageweight-v<version>.zip`. Store listing copy, permission justifications, privacy policy (`docs/privacy.html`), and store graphics (`store-assets/`) are tracked in `CHROMEWEBSTORE.md`.
+This creates `release/pageweight-chrome-v<version>.zip` and `release/pageweight-edge-v<version>.zip`. Store listing copy, permission justifications, privacy policy (`docs/privacy.html`), and store graphics (`store-assets/`) are tracked in `CHROMEWEBSTORE.md`.
 
 ## Development
 
-The codebase is written in strict TypeScript under `src/` (CLI/library) and `extension/` (Chrome extension):
+The codebase is written in strict TypeScript under `src/` (CLI/library) and `extension/` (browser extension):
 
 - `src/types.ts` — Shared interfaces and domain types
 - `src/classify.ts` — MIME/extension classification, byte formatting, and size parsing
@@ -423,30 +443,56 @@ The codebase is written in strict TypeScript under `src/` (CLI/library) and `ext
 - `src/cli.ts` — CLI argument parsing, validation, formatting, and file export
 - `src/bin/pageweight.ts` — Executable CLI entrypoint
 - `src/index.ts` — Public library barrel
-- `extension/manifest.json` — Manifest V3 extension configuration
+- `manifests/base.json` — Shared Manifest V3 configuration
+- `manifests/<browser>.json` — Per-browser manifest overlays
 - `extension/src/service-worker.ts` — MV3 service worker running CDP scans over port messaging
 - `extension/src/sidepanel.ts` — Side panel controller for budgets, breakdown visualization, and export
 - `extension/src/collector.ts` — Shared CDP network event collector for the extension
-- `extension/sidepanel/` — Responsive light/dark HTML and CSS for the Chrome side panel
+- `extension/sidepanel/` — Responsive light/dark HTML and CSS for the side panel
+- `scripts/lib/` — Multi-browser build library (targets, paths, manifest merging, packaging)
 
-Useful scripts:
+### Project Layout
+
+```
+manifests/
+  base.json               # shared manifest fields
+  chrome.json             # Chrome-specific overrides
+  edge.json               # Edge-specific overrides
+  firefox.json            # Firefox placeholder
+  safari.json             # Safari placeholder
+dist-extension-compiled/  # intermediate tsc output (gitignored)
+dist-extension/
+  chrome/                 # final Chrome extension
+  edge/                   # final Edge extension
+  firefox/                # final Firefox extension (placeholder)
+  safari/                 # final Safari extension (placeholder)
+release/
+  pageweight-chrome-v*.zip
+  pageweight-edge-v*.zip
+```
+
+### Scripts Reference
 
 ```bash
 npm run typecheck          # Strict TypeScript checks across src/, test/, scripts/, and extension/
 npm run build              # Compile CLI/library from src/ to dist/ and set executable bin permissions
-npm run build:extension    # Compile and stage the Chrome extension into dist-extension/
-npm run package:extension  # Build and zip release/pageweight-v<version>.zip for Chrome Web Store
-npm run build:all          # Build both CLI/library and Chrome extension
+npm run build:extension    # Compile and build all browser extension targets
+npm run build:chrome       # Build Chrome extension only
+npm run build:edge         # Build Edge extension only
+npm run build:firefox      # Build Firefox extension only (placeholder)
+npm run build:safari       # Build Safari extension only (placeholder)
+npm run package:extension  # Build all targets and zip release archives for store submission
+npm run safari:xcode       # Build Safari target and generate Xcode project (macOS only)
+npm run build:all          # Build both CLI/library and all extension targets
 npm test                   # Build everything, package extension, and run the full automated test suite
 ```
 
 ### Publishing to npm
 
-The package is configured for public scoped publishing (`publishConfig.access = "public"`), runs `npm run typecheck && npm test` automatically via `prepublishOnly`, and includes `.github/workflows/publish.yml` to publish tested main commits with npm provenance using trusted publishing or the `NPM_TOKEN` repository secret. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for version stamping, credentials, retries and Chrome submission. For a local package check:
+The package is configured for public scoped publishing (`publishConfig.access = "public"`), runs `npm run typecheck && npm test` automatically via `prepublishOnly`, and includes `.github/workflows/publish.yml` to publish tested main commits with npm provenance using trusted publishing or the `NPM_TOKEN` repository secret. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for version stamping, credentials, retries and Chrome submission. Review the [registry listing details](https://github.com/briananders/pageweight/blob/main/DEPLOYMENT.md#prepublication-review) before pushing to main. Preview the npm package locally with:
 
 ```bash
-npm login
-npm pack --dry-run
+npm run build
 npm pack --dry-run
 ```
 
@@ -466,10 +512,10 @@ Please open an [issue](https://github.com/briananders/pageweight/issues) first i
 
 This project is licensed under the [ISC License](https://opensource.org/licenses/ISC).
 
-Versioning and automated deployment are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Install the local commit hooks after cloning with `python3 scripts/version.py --install`. Tested main commits publish through `.github/workflows/publish.yml` once the documented account and runner prerequisites are configured.
+Versioning and automated deployment are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Git hooks are installed automatically via `npm install` (the `prepare` script sets `core.hooksPath` to `scripts/hooks/`). Tested main commits publish through `.github/workflows/publish.yml` once the documented account and runner prerequisites are configured.
 
 
-The required local, CI and exact-revision publishing gate is `bash scripts/check.sh`. AGENTS.md requires regression-first TDD, descriptive function comments, simple domain names, preserved assertions, and current README.md and MEMORY.md. The source gate rejects uncommented named functions and requires both documents in a code-changing diff; it checks presence, not the truth of documentation or comment quality. Install tracked hooks in each clone with `python3 scripts/version.py --install`. Use `QUALITY_BASE=<base-commit> bash scripts/check.sh` to check documentation continuity for a revision range. Keep coverage floors intact and add meaningful failure and output assertions when changing behavior.
+The required local, CI and exact-revision publishing gate is `bash scripts/check.sh`. AGENTS.md requires regression-first TDD, descriptive function comments, simple domain names, preserved assertions, and current README.md and MEMORY.md. The source gate rejects uncommented named functions and requires both documents in a code-changing diff; it checks presence, not the truth of documentation or comment quality. Hooks install automatically via `npm install`; manual setup is `python3 scripts/version.py --install`. Use `QUALITY_BASE=<base-commit> bash scripts/check.sh` to check documentation continuity for a revision range. Keep coverage floors intact and add meaningful failure and output assertions when changing behavior.
 
 Use Node 26, run `npm ci`, install Puppeteer Chromium with `npx puppeteer browsers install chrome`, then run `bash scripts/check.sh`. This includes release-policy checks, both TypeScript configurations, production builds, extension packaging, contract/storage tests, real browser scans and the five required responsive widths. Node coverage includes all src/**/*.ts and enforces 95% lines, 90% branches and 95% functions. Browser-serialized callbacks execute in Chromium, whose coverage is not attributed to the Node process; browser behavior and extension adapters have separate integration tests.
 

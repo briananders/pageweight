@@ -3,8 +3,7 @@
   "base": "3.0.0",
   "json": [
     "package.json",
-    "package-lock.json",
-    "extension/manifest.json"
+    "package-lock.json"
   ],
   "plists": []
 }

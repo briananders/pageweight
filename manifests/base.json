@@ -1,11 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Pageweight",
-  "version": "3.0.2",
-  "description": "Measure webpage transfer weight on initial load, inspect assets by type, enforce size budgets, and export reports.",
+  "description": "Measure webpage transfer size in the Chrome side panel. Find the largest assets, check size budgets, and export reports.",
   "author": "Brian Anders",
   "homepage_url": "https://briananders.com",
-  "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
     "tabs",

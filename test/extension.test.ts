@@ -125,11 +125,11 @@ describe('extension export helper', () => {
 });
 
 describe('built MV3 extension bundle integrity', () => {
-  const distExtDir = path.resolve('dist-extension');
+  const distExtDir = path.resolve('dist-extension', 'chrome');
 
   it('produces a valid Manifest V3 bundle with matching PNG icon dimensions and strict CSP HTML', () => {
     const manifestPath = path.join(distExtDir, 'manifest.json');
-    assert.ok(fs.existsSync(manifestPath), 'dist-extension/manifest.json must exist');
+    assert.ok(fs.existsSync(manifestPath), 'dist-extension/chrome/manifest.json must exist');
 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
     assert.strictEqual(manifest.manifest_version, 3);

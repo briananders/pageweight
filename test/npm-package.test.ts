@@ -103,8 +103,10 @@ describe('npm package deployment readiness', () => {
 
     const authorSerialized = JSON.stringify(pkg.author);
     assert.strictEqual(EMAIL_PATTERN.test(authorSerialized), false, 'package.json author must not include an email');
-    assert.strictEqual(pkg.author?.name, 'Brian Anders');
-    assert.strictEqual(pkg.author?.url, 'https://briananders.com');
+    assert.strictEqual(pkg.author, 'Brian Anders');
+    assert.strictEqual(pkg.homepage, 'https://github.com/briananders/pageweight#readme');
+    assert.strictEqual(pkg.bugs.url, 'https://github.com/briananders/pageweight/issues');
+    assert.strictEqual(pkg.description, 'Measure webpage transfer size by asset type, check size budgets, and export reports with a Node.js CLI or TypeScript library.');
 
     const mainPath = path.resolve(REPO_ROOT, pkg.main);
     const typesPath = path.resolve(REPO_ROOT, pkg.types);
@@ -165,7 +167,9 @@ describe('npm package deployment readiness', () => {
         'src/',
         'test/',
         'extension/',
+        'dist-extension-compiled/',
         'dist-extension/',
+        'manifests/',
         'release/',
         'store-assets/',
         'docs/',

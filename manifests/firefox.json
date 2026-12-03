@@ -1,0 +1,10 @@
+{
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pageweight@briananders.com",
+      "strict_min_version": "128.0"
+    }
+  },
+  "side_panel": null,
+  "minimum_chrome_version": null
+}

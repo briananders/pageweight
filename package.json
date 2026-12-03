@@ -1,7 +1,7 @@
 {
   "name": "@briananders/pageweight",
-  "version": "3.0.2",
-  "description": "Simple node package that calculates the overall weight of a webpage on initial load without click interactions.",
+  "version": "3.0.3",
+  "description": "Measure webpage transfer size by asset type, check size budgets, and export reports with a Node.js CLI or TypeScript library.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,13 +22,19 @@
     "access": "public"
   },
   "scripts": {
-    "clean": "node -e \"import('node:fs').then((fs) => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-extension', { recursive: true, force: true }); fs.rmSync('release', { recursive: true, force: true }); })\"",
+    "clean": "node -e \"import('node:fs').then((fs) => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-extension-compiled', { recursive: true, force: true }); fs.rmSync('dist-extension', { recursive: true, force: true }); fs.rmSync('release', { recursive: true, force: true }); })\"",
     "build": "node -e \"import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))\" && tsc -p tsconfig.build.json && node scripts/postbuild-npm.ts",
-    "build:extension": "node -e \"import('node:fs').then((fs) => fs.rmSync('dist-extension', { recursive: true, force: true }))\" && tsc -p tsconfig.extension.json && node scripts/build-extension.ts",
+    "build:extension": "node -e \"import('node:fs').then((fs) => { fs.rmSync('dist-extension-compiled', { recursive: true, force: true }); fs.rmSync('dist-extension', { recursive: true, force: true }); })\" && tsc -p tsconfig.extension.json && node scripts/build-extension.ts",
+    "build:chrome": "npm run build:extension -- --target chrome",
+    "build:edge": "npm run build:extension -- --target edge",
+    "build:firefox": "npm run build:extension -- --target firefox",
+    "build:safari": "npm run build:extension -- --target safari",
     "package:extension": "npm run build:extension && node scripts/package-extension.ts",
+    "safari:xcode": "npm run build:safari && node scripts/safari-xcode.ts",
     "build:all": "npm run build && npm run build:extension",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.extension.json --noEmit",
     "test": "npm run build:all && npm run package:extension && node --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 --test test/*.test.ts",
+    "prepare": "git config core.hooksPath scripts/hooks",
     "prepublishOnly": "npm run typecheck && npm test"
   },
   "repository": {
@@ -56,10 +62,7 @@
     "puppeteer",
     "typescript"
   ],
-  "author": {
-    "name": "Brian Anders",
-    "url": "https://briananders.com"
-  },
+  "author": "Brian Anders",
   "license": "ISC",
   "engines": {
     "node": ">=26.0.0"
@@ -74,6 +77,10 @@
   "devDependencies": {
     "@types/chrome": "^0.3.7",
     "@types/node": "^26.6.6",
+    "fflate": "^0.8.3",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "puppeteer@25.18.1": true
   }
 }

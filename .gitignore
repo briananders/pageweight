@@ -1,7 +1,9 @@
 node_modules/
 dist/
+dist-extension-compiled/
 dist-extension/
 release/
+safari-xcode/
 npm-debug.log*
 .DS_Store
 .claude/

@@ -50,9 +50,9 @@ def main():
     form = urllib.parse.urlencode({"client_id": values["CHROME_CLIENT_ID"], "client_secret": values["CHROME_CLIENT_SECRET"], "refresh_token": values["CHROME_REFRESH_TOKEN"], "grant_type": "refresh_token"}).encode()
     token = request("https://oauth2.googleapis.com/token", form, content_type="application/x-www-form-urlencoded")["access_token"]
     version = Path("VERSION").read_text().strip()
-    archives = list(Path("release").glob(f"*-v{version}.zip"))
+    archives = list(Path("release").glob(f"pageweight-chrome-v{version}.zip"))
     if len(archives) != 1:
-        raise ValueError("Expected exactly one Chrome archive for this version")
+        raise ValueError(f"Expected exactly one Chrome archive pageweight-chrome-v{version}.zip")
     name = "publishers/" + values["CHROME_PUBLISHER_ID"] + "/items/" + values["CHROME_EXTENSION_ID"]
     publish(token, name, archives[0], version)
 

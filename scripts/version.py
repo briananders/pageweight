@@ -71,14 +71,14 @@ def stamp(config, version, build):
 def install():
     """Install the tracked hook without replacing an existing custom hook setup."""
     current = subprocess.run(["git", "-C", str(ROOT), "config", "--get", "core.hooksPath"], capture_output=True, text=True).stdout.strip()
-    if current and current != ".githooks":
+    if current and current != "scripts/hooks":
         raise ValueError(f"Existing hooksPath {current}; chain scripts/version.py --pending --stage from your hook")
     old_hook = Path(git("rev-parse", "--git-path", "hooks/pre-commit"))
     if not old_hook.is_absolute():
         old_hook = ROOT / old_hook
     if not current and old_hook.exists():
         raise ValueError("Existing pre-commit hook; chain scripts/version.py --pending --stage manually")
-    git("config", "core.hooksPath", ".githooks")
+    git("config", "core.hooksPath", "scripts/hooks")
 
 
 def main():

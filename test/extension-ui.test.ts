@@ -54,7 +54,7 @@ async function startExtensionStaticServer(
 
 describe('extension sidepanel responsive layout integrity', () => {
   it('renders cleanly with zero overflow or container breakage across 360px, 600px, 800px, 1024px, and 1440px', async () => {
-    const distExtDir = path.resolve('dist-extension');
+    const distExtDir = path.resolve('dist-extension', 'chrome');
     const { server, baseUrl } = await startExtensionStaticServer(distExtDir);
 
     const browser = await puppeteer.launch({

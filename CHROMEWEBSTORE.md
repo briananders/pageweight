@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Pageweight
 
-> Last Updated: 2026-11-27
+> Listing draft for publisher review.
 
 ## Store Listing
 
@@ -8,38 +8,14 @@
 Pageweight
 
 **Short Description**
-Measure webpage transfer weight on initial load, inspect assets by type, enforce size budgets, and export reports.
+Measure webpage transfer size in the Chrome side panel. Find the largest assets, check size budgets, and export reports.
 
 **Detailed Description**
-Measure the exact transfer weight of any webpage directly from a side panel beside the page you are auditing.
+Open Pageweight beside an HTTP or HTTPS page and click Analyze Page. Pageweight reloads the tab and measures how many bytes its resources transfer. Turn on cache bypass to measure a cold load, or enable scrolling to include lazy-loaded images and media.
 
-FEATURES
-• Calculates total transfer size across all loaded scripts, stylesheets, images, fonts, media, and documents
-• Groups assets by category and sorts each group from largest to smallest so oversized files stand out immediately
-• Optionally reloads with browser cache bypassed and scrolls the page to capture lazy-loaded images and media
-• Checks total page weight, per-category limits, and single-asset ceilings with instant pass or fail feedback
-• Exports full reports as formatted text tables, JSON, or CSV via clipboard copy or file download
-• Supports one-click clearing of the current report and saved size budgets
+See which scripts, images, fonts and stylesheets account for the most bytes. Each group lists its largest files first. Set a budget for the whole page, a resource type or an individual asset to see which limits the page exceeds.
 
-HOW TO USE
-1. Open any webpage you want to inspect.
-2. Click the Pageweight toolbar icon to open the side panel.
-3. Choose whether to bypass browser cache and scroll for lazy-loaded assets, then click Analyze Page.
-4. Review the weight breakdown by asset type, configure optional size budgets, or export your report.
-
-PRIVACY
-Pageweight runs 100% locally in your browser and never transmits visited URLs, asset lists, or reports to any server. Your latest report stays only in temporary browser session memory until you clear it or close Chrome, and your optional size budgets stay strictly on your device.
-
-PERMISSIONS
-• Site access on HTTP and HTTPS pages — allows Pageweight to measure the active page only when you click Analyze Page.
-• Temporary page debugging during scans — records accurate wire transfer sizes across both first-party and cross-origin assets, then disconnects immediately once the scan finishes.
-• Local storage — remembers your optional size budgets and scan preferences on your device.
-
-SUPPORT
-Publisher: Brian Anders — https://briananders.com
-Report issues or request features: https://github.com/briananders/pageweight/issues
-
-Version 2.0.0 — Initial Chrome Side Panel release with asset breakdown, size budgets, and table/JSON/CSV export.
+Copy the results or download a text, JSON or CSV report. The scan runs in your browser. Your latest report stays in session storage until you clear it or close Chrome. Your budgets and scan preferences stay on your device.
 
 **Category**
 Developer Tools
@@ -94,11 +70,7 @@ English
 
 ## Privacy Policy
 
-**Privacy Policy Source File**
-`docs/privacy.html` (ready to publish on GitHub Pages or `https://briananders.com`)
-
-**Recommended Live Privacy Policy URL**
-`https://briananders.com/pageweight/privacy.html` or `https://briananders.github.io/pageweight/privacy.html` (verify the URL returns HTTP 200 before clicking Submit in the Chrome Web Store Developer Dashboard).
+The proposed listing URL is `https://briananders.com/pageweight/privacy.html`. It returned HTTP 404 on November 28, 2026. Before submitting, serve [the policy](docs/privacy.html) at that address and confirm it opens as a readable page while signed out.
 
 ## Distribution
 
@@ -116,7 +88,7 @@ https://briananders.com
 **Support URL**
 https://github.com/briananders/pageweight/issues
 
-*(Note: No email address is stored in this repository or extension package. The Chrome Web Store Developer Dashboard itself requires a monitored publisher account email entered directly in Google's portal during submission.)*
+The name and links above are the intended dashboard values. Confirm the publisher display name and verified contact email on the dashboard Account page. Set the homepage and support links on the Store listing page. Google manages the optional verified publisher URL separately. [Chrome account fields](https://developer.chrome.com/docs/webstore/set-up-account) · [Store listing fields](https://developer.chrome.com/docs/webstore/cws-dashboard-listing)
 
 ## Submission Package
 
@@ -126,17 +98,13 @@ Build and package the clean Chrome Web Store submission ZIP:
 npm run package:extension
 ```
 
-Upload the generated `release/pageweight-v<version>.zip` archive to the Chrome Web Store Developer Dashboard. The packager excludes source maps (`*.map`), tests, build configs, documentation, and store graphics.
+Upload the generated `release/pageweight-chrome-v<version>.zip` archive to the Chrome Web Store Developer Dashboard. The packager excludes source maps (`*.map`), tests, build configs, documentation, and store graphics.
 
-## Version History
-
-| Version | Date | Changes | Status |
-|---------|------|---------|--------|
-| 2.0.0 | 2026-11-27 | Hardened MV3 Chrome Side Panel extension with strict `connect-src 'none'` CSP, ephemeral session-only report storage, Clear Report control, zero server transmission, privacy policy, store graphics, and clean ZIP packaging. | Ready to Submit |
+The ZIP manifest carries the shared version from `VERSION`. Keep the dashboard description version-independent.
 
 ## Review Notes
 
 ### Known Issues / Limitations
 Chrome displays its standard debugging infobar while a scan is actively running because `debugger` is attached for exact cross-origin wire transfer sizes. The extension detaches immediately after each scan finishes.
 
-Automatic main/master submissions, shared npm/Chrome versioning, OAuth setup, and agent deployment commands are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Google review still controls store availability.
+Automatic main submissions, shared npm/Chrome versioning, OAuth setup, and agent deployment commands are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Google review still controls store availability.
