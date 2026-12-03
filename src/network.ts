@@ -62,7 +62,7 @@ function recordResponse(state: NetworkCollectorState, requestId: string, respons
 function finishResponse(state: NetworkCollectorState, requestId: string, event: Record<string, unknown>, failed: boolean): void {
   const response = state.responses.get(requestId);
   state.responses.delete(requestId);
-  if (!response || response.url.startsWith('data:')) return;
+  if (!response || response.url.startsWith('data:') || response.url.startsWith('chrome-extension://')) return;
   let size = byteCount(event.encodedDataLength) || response.encodedDataLength;
   let error: string | undefined;
   if (failed) {

@@ -1,6 +1,6 @@
 {
   "name": "@briananders/pageweight",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "Measure webpage transfer size by asset type, check size budgets, and export reports with a Node.js CLI or TypeScript library.",
   "type": "module",
   "main": "./dist/index.js",

@@ -200,7 +200,7 @@ pageweight https://example.com 1440 --no-scroll --timeout 30000
 3. Navigates to the target URL and waits until network activity settles
 4. Scrolls from the top of the page to the bottom at a measured pace, triggering any lazy-loaded assets (unless `--no-scroll` is used)
 5. Waits briefly for remaining network requests to complete
-6. Collects the transfer size and MIME type of every request made by the browser via Chrome DevTools Protocol
+6. Collects the transfer size and MIME type of every request made by the browser via Chrome DevTools Protocol (excluding `data:` and `chrome-extension://` URLs)
 7. Prints or exports results in the chosen format (table, JSON, or CSV)
 
 Different viewport widths can cause different assets to load (responsive images, conditional scripts, etc.), so running the tool at multiple widths gives a more complete picture of your page's weight profile.

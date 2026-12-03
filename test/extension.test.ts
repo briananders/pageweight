@@ -79,6 +79,21 @@ describe('extension CDP network collector', () => {
       errorText: 'net::ERR_ABORTED',
     });
 
+    // chrome-extension:// resources must be excluded from page weight totals.
+    handleCdpNetworkEvent(collector, 'Network.responseReceived', {
+      requestId: 'req-4',
+      response: {
+        url: 'chrome-extension://abcdef1234567890/sidepanel/sidepanel.js',
+        mimeType: 'application/javascript',
+        status: 200,
+        encodedDataLength: 2048,
+      },
+    });
+    handleCdpNetworkEvent(collector, 'Network.loadingFinished', {
+      requestId: 'req-4',
+      encodedDataLength: 2048,
+    });
+
     const result = buildAnalyzeResult(
       'https://example.com/',
       { width: 1280, height: 800 },
