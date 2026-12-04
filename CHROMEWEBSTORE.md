@@ -31,13 +31,14 @@ English
 | Asset | Dimensions | Status | Filename |
 |-------|-----------|--------|----------|
 | Store Icon [REQUIRED] | 128×128 PNG | ✅ Ready | `extension/icons/icon-128.png` |
-| Screenshot 1 [REQUIRED] | 1280×800 PNG | ✅ Ready | `store-assets/screenshot-1-light-1280x800.png` |
-| Screenshot 2 [RECOMMENDED] | 1280×800 PNG | ✅ Ready | `store-assets/screenshot-2-dark-1280x800.png` |
+| Screenshot 1 [REQUIRED] | 1280×800 PNG | ✅ Ready | `store-assets/screenshot-1-report-1280x800.png` |
+| Screenshot 2 [RECOMMENDED] | 1280×800 PNG | ✅ Ready | `store-assets/screenshot-2-budgets-1280x800.png` |
 | Small Promo Tile [RECOMMENDED] | 440×280 PNG | ✅ Ready | `store-assets/promo-tile-440x280.png` |
 
 ### Screenshot Notes
-- Screenshot 1 (1280×800, Light Theme): Shows the Pageweight side panel displaying total weight summary, proportional breakdown bar, budget violation alerts, export toolbar, and grouped assets sorted largest-first.
-- Screenshot 2 (1280×800, Dark Theme): Shows the Pageweight side panel in dark mode with the configurable page weight budgets panel expanded.
+- Screenshot 1 (1280×800, report): Shows the Pageweight side panel displaying total weight summary, proportional breakdown bar, budget violation alerts, export toolbar, and grouped assets sorted largest-first.
+- Screenshot 2 (1280×800, budgets): Shows the Pageweight side panel with the configurable page weight budgets panel expanded.
+- The side panel is dark-only (briananders.com design system), so there is no light-theme screenshot. Regenerate all three graphics with `npm run build:extension && node scripts/generate-store-assets.ts`.
 - Small Promo Tile (440×280): Clean Pageweight brand graphic for Chrome Web Store search and category tiles.
 
 ## Permissions Justification

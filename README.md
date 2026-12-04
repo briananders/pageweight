@@ -448,8 +448,17 @@ The codebase is written in strict TypeScript under `src/` (CLI/library) and `ext
 - `extension/src/service-worker.ts` — MV3 service worker running CDP scans over port messaging
 - `extension/src/sidepanel.ts` — Side panel controller for budgets, breakdown visualization, and export
 - `extension/src/collector.ts` — Shared CDP network event collector for the extension
-- `extension/sidepanel/` — Responsive light/dark HTML and CSS for the side panel
+- `extension/sidepanel/` — Responsive HTML and CSS for the side panel, styled with the [briananders.com](https://briananders.com) design system (see [Side panel design system](#side-panel-design-system))
 - `scripts/lib/` — Multi-browser build library (targets, paths, manifest merging, packaging)
+
+### Side panel design system
+
+The side panel uses the design tokens from [briananders.com](https://github.com/briananders/briananders.com) (`src/styles/system/_tokens.scss` and `variables/_colors.scss`): the dark `#212121` canvas and `#2D2D2D` cards, the `#F57F17` orange primary, 12px/20px radii, a 4px spacing unit, the site's type scale and its 44px controls. Like the site, the panel is dark-only and ignores the browser's light preference.
+
+- **Tokens** live once, at the top of `extension/sidepanel/sidepanel.css`. Components read only `var(--…)`; no hex or `rgb()` values appear below the token layer. `test/extension-theme.test.ts` pins every token to the site's value.
+- **Fonts** follow the site's stacks (Roboto, JetBrains Mono) but are not downloaded, so nothing leaves the browser. Without a local Roboto the panel renders in the platform sans-serif.
+- **Weight breakdown colors** follow the site's chart rule for part-to-whole bars: the four heaviest types take the orange ordinal ramp (`--chart-ordinal-1…4`) in rank order and lighter types share the neutral `--chart-other`. Color marks rank within one report, not a fixed type; the legend and group headings name each type.
+- **Alerts** keep the card surface and add a red left stripe; red text on a red tint fell below 4.5:1 contrast.
 
 ### Project Layout
 

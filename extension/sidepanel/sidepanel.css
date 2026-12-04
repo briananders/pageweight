@@ -1,116 +1,117 @@
 @layer base, theme, layout, components, utilities;
 
 @layer theme {
+  /*
+   * briananders.com design tokens.
+   *
+   * Values mirror the site's src/styles/system/_tokens.scss and variables/_colors.scss
+   * (the compiled SCSS, which is what the site renders). The site is dark-only, so the
+   * panel is too. test/extension-theme.test.ts pins every value below to the site.
+   * Fonts follow the site's stacks without downloading webfonts: Roboto renders when it
+   * is installed locally, otherwise the platform sans-serif takes over.
+   */
   :root {
-    --surface-page-light: #f8fafc;
-    --surface-page-dark: #0b1120;
-    --surface-card-light: #ffffff;
-    --surface-card-dark: #111827;
-    --surface-subtle-light: #f1f5f9;
-    --surface-subtle-dark: #1e293b;
-    --border-default-light: #e2e8f0;
-    --border-default-dark: #334155;
-    --text-primary-light: #0f172a;
-    --text-primary-dark: #f1f5f9;
-    --text-muted-light: #475569;
-    --text-muted-dark: #94a3b8;
-    --accent-light: #059669;
-    --accent-dark: #10b981;
-    --accent-hover-light: #047857;
-    --accent-hover-dark: #34d399;
-    --accent-contrast-light: #ffffff;
-    --accent-contrast-dark: #022c22;
-    --danger-bg-light: #fef2f2;
-    --danger-bg-dark: #3b1219;
-    --danger-border-light: #fecaca;
-    --danger-border-dark: #7f1d1d;
-    --danger-text-light: #b91c1c;
-    --danger-text-dark: #fca5a5;
-    --ok-text-light: #047857;
-    --ok-text-dark: #6ee7b7;
-    --scrollbar-track-light: #e2e8f0;
-    --scrollbar-track-dark: #1e293b;
-    --scrollbar-thumb-light: #94a3b8;
-    --scrollbar-thumb-dark: #475569;
+    --unit: 4px;
 
-    --surface-page: var(--surface-page-light);
-    --surface-card: var(--surface-card-light);
-    --surface-subtle: var(--surface-subtle-light);
-    --border-default: var(--border-default-light);
-    --text-primary: var(--text-primary-light);
-    --text-muted: var(--text-muted-light);
-    --accent: var(--accent-light);
-    --accent-hover: var(--accent-hover-light);
-    --accent-contrast: var(--accent-contrast-light);
-    --danger-bg: var(--danger-bg-light);
-    --danger-border: var(--danger-border-light);
-    --danger-text: var(--danger-text-light);
-    --ok-text: var(--ok-text-light);
-    --scrollbar-track: var(--scrollbar-track-light);
-    --scrollbar-thumb: var(--scrollbar-thumb-light);
+    /* Neutrals + surfaces */
+    --color-bg: #212121;
+    --color-surface-1: #2D2D2D;
+    --color-surface-2: #424242;
+    --color-surface-3: #616161;
+    --color-border: #757575;
+    --color-border-strong: #9E9E9E;
+    --color-divider: rgba(255, 255, 255, 0.08);
 
-    --type-image: #10b981;
-    --type-script: #f59e0b;
-    --type-stylesheet: #3b82f6;
-    --type-media: #ec4899;
-    --type-font: #8b5cf6;
-    --type-document: #06b6d4;
-    --type-json: #6366f1;
-    --type-xml: #14b8a6;
-    --type-text: #64748b;
-    --type-other: #94a3b8;
+    /* Text */
+    --color-text: #FFFFFF;
+    --color-text-muted: #BDBDBD;
+    --color-text-subtle: #757575;
+    --color-text-inverse: #212121;
 
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-5: 20px;
+    /* Brand — orange */
+    --color-primary-50: #FFF3E0;
+    --color-primary-100: #FFE0B2;
+    --color-primary-300: #FFA726;
+    --color-primary-500: #F57F17;
+    --color-primary-600: #E65100;
+    --color-primary-700: #BF360C;
 
-    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* Accent + semantic */
+    --color-accent-teal: #22D3EE;
+    --color-success: #34D399;
+    --color-warning: #FBBF24;
+    --color-danger: #F87171;
+    --color-info: #60A5FA;
 
-    @media (prefers-color-scheme: dark) {
-      --surface-page: var(--surface-page-dark);
-      --surface-card: var(--surface-card-dark);
-      --surface-subtle: var(--surface-subtle-dark);
-      --border-default: var(--border-default-dark);
-      --text-primary: var(--text-primary-dark);
-      --text-muted: var(--text-muted-dark);
-      --accent: var(--accent-dark);
-      --accent-hover: var(--accent-hover-dark);
-      --accent-contrast: var(--accent-contrast-dark);
-      --danger-bg: var(--danger-bg-dark);
-      --danger-border: var(--danger-border-dark);
-      --danger-text: var(--danger-text-dark);
-      --ok-text: var(--ok-text-dark);
-      --scrollbar-track: var(--scrollbar-track-dark);
-      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    /* Data visualization: one hue, ordered light → dark, neutral tail. */
+    --chart-mark: var(--color-primary-500);
+    --chart-mark-muted: var(--color-border);
+    --chart-ordinal-1: var(--color-primary-100);
+    --chart-ordinal-2: var(--color-primary-300);
+    --chart-ordinal-3: var(--color-primary-500);
+    --chart-ordinal-4: var(--color-primary-600);
+    --chart-other: var(--color-border);
+
+    /* Focus + elevation */
+    --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary-500);
+    --elev-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --elev-glow-primary: 0 0 0 1px rgba(249, 115, 22, 0.4), 0 8px 24px rgba(249, 115, 22, 0.18);
+
+    /* Radii */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+
+    /* Spacing — 4px scale */
+    --space-1: calc(var(--unit) * 1);
+    --space-2: calc(var(--unit) * 2);
+    --space-3: calc(var(--unit) * 3);
+    --space-4: calc(var(--unit) * 4);
+    --space-5: calc(var(--unit) * 5);
+    --space-6: calc(var(--unit) * 6);
+
+    /* Typography */
+    --font-sans: 'Roboto', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --fs-2xs: 0.75rem;
+    --fs-xs: 0.8125rem;
+    --fs-sm: 0.875rem;
+    --fs-md: 1rem;
+    --fs-lg: 1.125rem;
+    --fs-xl: 1.375rem;
+    --lh-tight: 1.15;
+    --lh-snug: 1.3;
+    --lh-normal: 1.55;
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 500;
+    --fw-bold: 700;
+
+    /* Controls: the site's 44px minimum hit target and 20px check box. */
+    --control-min-block: 44px;
+    --check-size: 20px;
+    --stripe-width: 4px;
+
+    /* Motion */
+    --dur-1: 120ms;
+    --dur-2: 200ms;
+    --dur-3: 320ms;
+    --ease-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+
+    color-scheme: dark;
+    accent-color: var(--color-primary-500);
+    scrollbar-color: var(--color-border) var(--color-bg);
+  }
+
+  /* Reduced motion flattens every duration, as on the site. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-1: 0.01ms;
+      --dur-2: 0.01ms;
+      --dur-3: 0.01ms;
     }
-
-    @supports (color: light-dark(white, black)) {
-      --surface-page: light-dark(var(--surface-page-light), var(--surface-page-dark));
-      --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
-      --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
-      --border-default: light-dark(var(--border-default-light), var(--border-default-dark));
-      --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
-      --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
-      --accent: light-dark(var(--accent-light), var(--accent-dark));
-      --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
-      --accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
-      --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
-      --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
-      --danger-text: light-dark(var(--danger-text-light), var(--danger-text-dark));
-      --ok-text: light-dark(var(--ok-text-light), var(--ok-text-dark));
-      --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
-      --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
-    }
-
-    color-scheme: light dark;
-    accent-color: var(--accent);
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }
 
@@ -134,17 +135,25 @@
 
   html {
     min-block-size: 100dvh;
-    background-color: var(--surface-page);
-    color: var(--text-primary);
+    background-color: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     margin: 0;
     min-block-size: 100dvh;
     overflow-x: hidden;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-normal);
+  }
+
+  ::selection {
+    background-color: var(--color-primary-500);
+    color: var(--color-text-inverse);
   }
 
   h1,
@@ -174,9 +183,10 @@
   }
 
   .panel-header {
-    background-color: var(--surface-card);
-    border: 1px solid var(--border-default);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+    box-shadow: var(--elev-1);
     padding: var(--space-3);
     display: flex;
     flex-direction: column;
@@ -208,8 +218,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-4);
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid var(--border-default);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--color-divider);
   }
 
   .panel-main,
@@ -242,13 +252,17 @@
   .budgets-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+    gap: var(--space-3);
   }
 
   @container panel (min-width: 540px) {
     .panel-shell {
       padding: var(--space-4);
       gap: var(--space-4);
+    }
+
+    .panel-header {
+      padding: var(--space-4);
     }
 
     .metrics-grid {
@@ -274,16 +288,27 @@
     aspect-ratio: 1 / 1;
   }
 
+  /* Site heading treatment: sans, semibold, tight tracking. */
+  .brand-title,
+  .section-heading {
+    font-family: var(--font-sans);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.02em;
+    line-height: var(--lh-snug);
+  }
+
   .brand-title {
-    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: var(--fs-lg);
+  }
+
+  .section-heading {
+    font-size: var(--fs-md);
   }
 
   .active-url,
   .report-url {
-    color: var(--text-muted);
-    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
     font-family: var(--font-mono);
     overflow-wrap: anywhere;
   }
@@ -294,10 +319,12 @@
     text-overflow: ellipsis;
   }
 
+  /* Site card: surface-1, hairline border, large radius, soft shadow. */
   .card {
-    background-color: var(--surface-card);
-    border: 1px solid var(--border-default);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+    box-shadow: var(--elev-1);
     padding: var(--space-3);
     display: flex;
     flex-direction: column;
@@ -313,56 +340,99 @@
     gap: var(--space-2);
   }
 
-  .section-heading {
-    font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.05rem);
-    font-weight: 600;
-  }
-
   .meta-label,
   .muted-copy {
-    color: var(--text-muted);
-    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-xs);
   }
 
   .checkbox-field {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
     cursor: pointer;
     user-select: none;
   }
 
+  /* Site checkbox: square well that fills orange with an inverse check mark. */
+  .checkbox-field input[type='checkbox'] {
+    appearance: none;
+    flex: 0 0 auto;
+    inline-size: var(--check-size);
+    block-size: var(--check-size);
+    margin: 0;
+    display: inline-grid;
+    place-content: center;
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: var(--dur-2);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  .checkbox-field input[type='checkbox']:hover {
+    border-color: var(--color-primary-500);
+  }
+
+  .checkbox-field input[type='checkbox']:checked {
+    background-color: var(--color-primary-500);
+    border-color: var(--color-primary-500);
+  }
+
+  .checkbox-field input[type='checkbox']:checked::after {
+    content: '';
+    inline-size: calc(var(--check-size) / 2);
+    block-size: calc(var(--check-size) * 0.3);
+    border-inline-start: 2px solid var(--color-text-inverse);
+    border-block-end: 2px solid var(--color-text-inverse);
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  /* Site button: 44px hit target, medium radius, surface-2 default, orange primary. */
   .button-primary,
   .button-secondary {
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.01em;
     border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3);
+    padding: 0 var(--space-6);
+    min-block-size: var(--control-min-block);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    background-color: var(--color-surface-2);
     cursor: pointer;
-    min-block-size: 36px;
-    border: 1px solid transparent;
     white-space: nowrap;
+    transition-property: background-color, border-color, translate, box-shadow;
+    transition-duration: var(--dur-2);
+    transition-timing-function: var(--ease-standard);
   }
 
   .button-primary {
-    background-color: var(--accent);
-    color: var(--accent-contrast);
+    background-color: var(--color-primary-500);
+    color: var(--color-text-inverse);
+    border-color: transparent;
+    box-shadow: var(--elev-glow-primary);
   }
 
   .button-primary:hover:not(:disabled) {
-    background-color: var(--accent-hover);
-  }
-
-  .button-secondary {
-    background-color: var(--surface-subtle);
-    color: var(--text-primary);
-    border-color: var(--border-default);
+    background-color: var(--color-primary-600);
   }
 
   .button-secondary:hover:not(:disabled) {
-    border-color: var(--accent);
+    background-color: var(--color-surface-3);
+  }
+
+  .button-primary:active:not(:disabled),
+  .button-secondary:active:not(:disabled) {
+    translate: 0 1px;
   }
 
   .button-primary:disabled,
@@ -375,34 +445,38 @@
   .button-secondary:focus-visible,
   .select-input:focus-visible,
   .field-group input:focus-visible,
+  .checkbox-field input[type='checkbox']:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
   .status-banner {
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-default);
+    background-color: var(--color-surface-1);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     padding: var(--space-2) var(--space-3);
-    font-size: 0.875rem;
+    font-size: var(--fs-sm);
     overflow-wrap: anywhere;
   }
 
+  /* Errors keep the readable surface and add the site's left stripe in danger red. */
   .status-banner.is-error {
-    background-color: var(--danger-bg);
-    border-color: var(--danger-border);
-    color: var(--danger-text);
+    border-color: var(--color-danger);
+    border-inline-start-width: var(--stripe-width);
+    color: var(--color-danger);
   }
 
   .empty-state {
     text-align: start;
   }
 
+  /* KPI tile: inset well with an overline label, like the site's listening dashboard. */
   .metric-tile {
-    background-color: var(--surface-subtle);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3);
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -410,24 +484,28 @@
   }
 
   .metric-label {
-    color: var(--text-muted);
-    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-snug);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
   }
 
   .metric-value {
-    font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.15rem);
-    font-weight: 700;
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-tight);
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
 
   .metric-value.is-ok {
-    color: var(--ok-text);
+    color: var(--color-success);
   }
 
   .metric-value.is-over {
-    color: var(--danger-text);
+    color: var(--color-danger);
   }
 
   .breakdown-block {
@@ -438,11 +516,11 @@
 
   .weight-bar {
     display: flex;
-    block-size: 10px;
-    border-radius: 999px;
+    block-size: calc(var(--unit) * 2.5);
+    border-radius: var(--radius-pill);
     overflow: hidden;
-    background-color: var(--surface-subtle);
-    gap: 1px;
+    background-color: var(--color-surface-2);
+    gap: 2px;
   }
 
   .weight-segment {
@@ -460,24 +538,25 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    font-size: 0.8rem;
-    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
   }
 
   .legend-dot {
-    inline-size: 9px;
-    block-size: 9px;
+    inline-size: calc(var(--unit) * 2.5);
+    block-size: calc(var(--unit) * 2.5);
     border-radius: 50%;
     flex: 0 0 auto;
   }
 
+  /* Site quotation pattern: card plus a left stripe, here in danger red. */
   .violations-card {
-    background-color: var(--danger-bg);
-    border-color: var(--danger-border);
+    border-color: var(--color-danger);
+    border-inline-start-width: var(--stripe-width);
   }
 
   .violations-heading {
-    color: var(--danger-text);
+    color: var(--color-danger);
   }
 
   .violations-list {
@@ -487,27 +566,46 @@
   }
 
   .violation-item {
-    color: var(--danger-text);
-    font-size: 0.85rem;
+    color: var(--color-text);
+    font-size: var(--fs-xs);
     overflow-wrap: anywhere;
   }
 
+  /* Site input: surface-2 well, strong border on hover, orange border on focus. */
   .select-input,
   .field-group input {
-    background-color: var(--surface-subtle);
-    color: var(--text-primary);
-    border: 1px solid var(--border-default);
+    background-color: var(--color-surface-2);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3);
-    font-family: inherit;
-    font-size: 0.875rem;
-    min-block-size: 36px;
+    padding: 0 var(--space-3);
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+    min-block-size: var(--control-min-block);
     inline-size: 100%;
     max-inline-size: 100%;
+    transition-property: border-color, background-color;
+    transition-duration: var(--dur-2);
+  }
+
+  .select-input:hover,
+  .field-group input:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .select-input:focus,
+  .field-group input:focus {
+    border-color: var(--color-primary-500);
+    background-color: var(--color-surface-1);
+  }
+
+  .field-group input::placeholder {
+    color: var(--color-text-subtle);
   }
 
   .select-input {
     flex: 1 1 9rem;
+    cursor: pointer;
   }
 
   .asset-groups {
@@ -517,7 +615,7 @@
   }
 
   .asset-group {
-    border: 1px solid var(--border-default);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     overflow: hidden;
   }
@@ -529,9 +627,14 @@
     justify-content: space-between;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
-    background-color: var(--surface-subtle);
+    background-color: var(--color-surface-2);
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
+    transition: background-color var(--dur-2) var(--ease-standard);
+  }
+
+  .asset-group-summary:hover {
+    background-color: var(--color-surface-3);
   }
 
   .asset-group-title {
@@ -543,7 +646,7 @@
 
   .asset-group-total {
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: var(--fs-xs);
   }
 
   .asset-list {
@@ -557,22 +660,22 @@
     align-items: baseline;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
-    font-size: 0.82rem;
+    font-size: var(--fs-xs);
   }
 
   .asset-row:not(:last-child) {
-    border-block-end: 1px solid var(--border-default);
+    border-block-end: 1px solid var(--color-divider);
   }
 
   .asset-size {
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     white-space: nowrap;
   }
 
   .asset-url {
     font-family: var(--font-mono);
-    color: var(--text-muted);
+    color: var(--color-text-muted);
     overflow-wrap: anywhere;
     min-inline-size: 0;
   }
@@ -583,14 +686,15 @@
     justify-content: space-between;
     gap: var(--space-2);
     cursor: pointer;
+    border-radius: var(--radius-sm);
   }
 
   .budgets-form {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid var(--border-default);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--color-divider);
   }
 
   .field-group {
@@ -600,14 +704,16 @@
     min-inline-size: 0;
   }
 
+  /* Site label: sans, medium weight, full-strength text. */
   .field-label {
-    font-size: 0.8rem;
-    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    color: var(--color-text);
   }
 
   .form-error {
-    color: var(--danger-text);
-    font-size: 0.85rem;
+    color: var(--color-danger);
+    font-size: var(--fs-xs);
     overflow-wrap: anywhere;
   }
 
@@ -615,6 +721,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  /* Step up card padding and display sizes once the panel is wide enough (site tablet tier). */
+  @container panel (min-width: 540px) {
+    .card {
+      padding: var(--space-4);
+    }
+
+    .brand-title,
+    .metric-value {
+      font-size: var(--fs-xl);
+    }
   }
 }
 

@@ -141,11 +141,14 @@ describe('extension security, privacy, and Chrome Web Store publish readiness', 
     }
 
     const screenshot1 = readPngDimensions(
-      path.resolve('store-assets/screenshot-1-light-1280x800.png')
+      path.resolve('store-assets/screenshot-1-report-1280x800.png')
     );
     const screenshot2 = readPngDimensions(
-      path.resolve('store-assets/screenshot-2-dark-1280x800.png')
+      path.resolve('store-assets/screenshot-2-budgets-1280x800.png')
     );
+    // The panel is dark-only, so the old light/dark pair must not linger in the listing assets.
+    assert.strictEqual(fs.existsSync(path.resolve('store-assets/screenshot-1-light-1280x800.png')), false);
+    assert.strictEqual(fs.existsSync(path.resolve('store-assets/screenshot-2-dark-1280x800.png')), false);
     const promoTile = readPngDimensions(path.resolve('store-assets/promo-tile-440x280.png'));
 
     assert.deepStrictEqual(screenshot1, { width: 1280, height: 800 });
