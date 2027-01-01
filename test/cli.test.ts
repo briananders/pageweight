@@ -194,6 +194,21 @@ describe('private report handling', () => {
     }
   });
 
+  it('refuses a directory destination without changing its contents or leaving staging files', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pageweight-report-'));
+    try {
+      const output = path.join(folder, 'reports');
+      fs.mkdirSync(output);
+      fs.writeFileSync(path.join(output, 'existing'), 'keep');
+      assert.throws(() => writeOutputFile(output, 'report'), /regular file/);
+      assert.equal(fs.readFileSync(path.join(output, 'existing'), 'utf8'), 'keep');
+      assert.deepEqual(fs.readdirSync(output), ['existing']);
+      assert.deepEqual(fs.readdirSync(folder), ['reports']);
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
   it('leaves the old report intact and removes private staging files when publication fails', context => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pageweight-report-'));
     try {

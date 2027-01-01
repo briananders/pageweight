@@ -88,7 +88,7 @@ pageweight <url> <viewport-width> [options]
 
 Scan trusted targets. The CLI and library reject non-HTTP(S) targets and embedded usernames or passwords. A page can still request resources reachable from the browser's network. Avoid exposing the scanner as a public URL submission endpoint.
 
-Reports and console output can contain complete URLs, including private paths and signed query parameters. Review them before posting CI logs or sharing exports. The CLI stages file output beside the destination with owner-only permissions on POSIX systems and renames it after writing. Existing regular files are replaced. Symlinks and directories are refused.
+Reports and console output can contain complete URLs, including private paths and signed query parameters. Review them before posting CI logs or sharing exports. The CLI stages file output beside the destination with owner-only permissions on POSIX systems and renames it after writing. Replacing an existing report also resets its permissions to owner-only, so run `chmod` afterward if another user or CI step must read it. The destination directory must be writable. Symlinks, directories and special files such as `/dev/stdout` are refused; omit `--output` to print to the console.
 
 ### Arguments
 
