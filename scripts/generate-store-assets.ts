@@ -4,7 +4,8 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import puppeteer, { type Browser } from 'puppeteer';
 
-const DIST_EXTENSION_DIR = path.resolve('dist-extension');
+// Store graphics show the Chrome build; per-browser bundles live under dist-extension/<target>/.
+const DIST_EXTENSION_DIR = path.resolve('dist-extension', 'chrome');
 const STORE_ASSETS_DIR = path.resolve('store-assets');
 
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -50,18 +51,17 @@ async function startStaticServer(rootDir: string): Promise<{ server: http.Server
 }
 
 /**
- * Render a 1280x800 Chrome Web Store screenshot of the real side panel UI in light or dark mode.
+ * Render a 1280x800 Chrome Web Store screenshot of the real (dark-only) side panel UI,
+ * either at the report or scrolled to the expanded budgets form.
  */
 async function captureSidePanelScreenshot(
   browser: Browser,
   baseUrl: string,
-  colorScheme: 'light' | 'dark',
   expandBudgets: boolean,
   outputPath: string
 ): Promise<void> {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
-  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: colorScheme }]);
 
   await page.evaluateOnNewDocument(() => {
     const localStore: Record<string, unknown> = {
@@ -214,7 +214,8 @@ async function captureSidePanelScreenshot(
 }
 
 /**
- * Render a 440x280 Chrome Web Store small promo tile PNG matching the extension's visual identity.
+ * Render a 440x280 Chrome Web Store small promo tile PNG in the briananders.com palette
+ * (canvas #212121, text #FFFFFF / #BDBDBD, orange ordinal chart ramp).
  */
 async function captureSmallPromoTile(
   browser: Browser,
@@ -236,9 +237,9 @@ async function captureSmallPromoTile(
         margin: 0;
         width: 440px;
         height: 280px;
-        background: linear-gradient(135deg, #0b1120 0%, #111827 55%, #064e3b 100%);
-        color: #f8fafc;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #212121 0%, #2D2D2D 60%, #424242 100%);
+        color: #FFFFFF;
+        font-family: 'Roboto', system-ui, sans-serif;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -254,19 +255,20 @@ async function captureSmallPromoTile(
       .icon {
         width: 64px;
         height: 64px;
-        border-radius: 14px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.6);
       }
       h1 {
         margin: 0;
         font-size: 32px;
+        font-weight: 500;
         letter-spacing: -0.02em;
       }
       p {
         margin: 0;
         font-size: 16px;
-        line-height: 1.45;
-        color: #cbd5e1;
+        line-height: 1.55;
+        color: #BDBDBD;
       }
       .bar {
         display: flex;
@@ -275,10 +277,10 @@ async function captureSmallPromoTile(
         overflow: hidden;
         gap: 2px;
       }
-      .seg-1 { width: 46%; background: #10b981; }
-      .seg-2 { width: 28%; background: #f59e0b; }
-      .seg-3 { width: 16%; background: #3b82f6; }
-      .seg-4 { width: 10%; background: #8b5cf6; }
+      .seg-1 { width: 46%; background: #FFE0B2; }
+      .seg-2 { width: 28%; background: #FFA726; }
+      .seg-3 { width: 16%; background: #F57F17; }
+      .seg-4 { width: 10%; background: #E65100; }
     </style>
   </head>
   <body>
@@ -313,12 +315,12 @@ async function main(): Promise<void> {
   });
 
   try {
-    const lightPath = path.join(STORE_ASSETS_DIR, 'screenshot-1-light-1280x800.png');
-    const darkPath = path.join(STORE_ASSETS_DIR, 'screenshot-2-dark-1280x800.png');
+    const reportPath = path.join(STORE_ASSETS_DIR, 'screenshot-1-report-1280x800.png');
+    const budgetsPath = path.join(STORE_ASSETS_DIR, 'screenshot-2-budgets-1280x800.png');
     const promoPath = path.join(STORE_ASSETS_DIR, 'promo-tile-440x280.png');
 
-    await captureSidePanelScreenshot(browser, baseUrl, 'light', false, lightPath);
-    await captureSidePanelScreenshot(browser, baseUrl, 'dark', true, darkPath);
+    await captureSidePanelScreenshot(browser, baseUrl, false, reportPath);
+    await captureSidePanelScreenshot(browser, baseUrl, true, budgetsPath);
     await captureSmallPromoTile(browser, promoPath);
 
     console.log('Generated Chrome Web Store graphics in store-assets/');

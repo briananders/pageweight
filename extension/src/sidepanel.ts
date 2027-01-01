@@ -39,18 +39,20 @@ const BUDGET_INPUT_KEYS: readonly BudgetRuleKey[] = [
   'perMedia',
 ];
 
-const RESOURCE_COLOR_VARS: Record<ResourceType, string> = {
-  Image: 'var(--type-image)',
-  Script: 'var(--type-script)',
-  Stylesheet: 'var(--type-stylesheet)',
-  Media: 'var(--type-media)',
-  Font: 'var(--type-font)',
-  Document: 'var(--type-document)',
-  JSON: 'var(--type-json)',
-  XML: 'var(--type-xml)',
-  Text: 'var(--type-text)',
-  Other: 'var(--type-other)',
-};
+/** Number of orange ordinal steps in the briananders.com chart palette before the neutral tail. */
+const CHART_ORDINAL_STEPS = 4;
+
+/**
+ * Map a type's weight rank (0 = heaviest) to the site's part-to-whole chart color: the four
+ * heaviest types take the orange ordinal ramp in order and every lighter type shares the
+ * neutral "other" color. The legend and asset-group labels carry the type names.
+ */
+function chartColorForRank(rank: number): string {
+  if (Number.isInteger(rank) && rank >= 0 && rank < CHART_ORDINAL_STEPS) {
+    return `var(--chart-ordinal-${rank + 1})`;
+  }
+  return 'var(--chart-other)';
+}
 
 let currentReport: StoredReport | null = null;
 let currentBudgets: Budgets = {};
@@ -216,11 +218,11 @@ function renderWeightBreakdown(
     return;
   }
 
-  for (const type of sortedTypes) {
+  for (const [rank, type] of sortedTypes.entries()) {
     const items = grouped[type] ?? [];
     const groupSize = calculateTotalSize(items);
     const percentage = (groupSize / totalSize) * 100;
-    const colorValue = RESOURCE_COLOR_VARS[type];
+    const colorValue = chartColorForRank(rank);
 
     const segment = document.createElement('div');
     segment.className = 'weight-segment';
@@ -298,10 +300,10 @@ function renderAssetGroups(
   const container = requireElement<HTMLDivElement>('asset-groups');
   container.replaceChildren();
 
-  for (const type of sortedTypes) {
+  for (const [rank, type] of sortedTypes.entries()) {
     const items = grouped[type] ?? [];
     const groupTotal = calculateTotalSize(items);
-    const colorValue = RESOURCE_COLOR_VARS[type];
+    const colorValue = chartColorForRank(rank);
 
     const details = document.createElement('details');
     details.className = 'asset-group';

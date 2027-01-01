@@ -86,6 +86,89 @@ class VersionTests(unittest.TestCase):
         self.git("merge", "--no-ff", "feature", "-m", "merge")
         self.assertEqual(self.version.release_version(self.config)[0], "3.2.11")
 
+    def set_version(self, version):
+        """Record a tracked version the way the commit hook does."""
+        (self.root / "VERSION").write_text(version + "\n")
+
+    def test_tracked_version_raises_the_release_sequence(self):
+        """A merge carrying a higher stamp releases it, and the next commit continues above it."""
+        self.set_version("3.2.20")
+        self.commit("merged branch stamp")
+        self.assertEqual(self.version.release_version(self.config)[0], "3.2.20")
+        self.assertEqual(self.version.release_version(self.config, True)[0], "3.2.21")
+        (self.root / "next").write_text("next")
+        self.commit("unstamped")
+        self.assertEqual(self.version.release_version(self.config)[0], "3.2.21")
+
+    def test_lower_tracked_version_cannot_reduce_the_sequence(self):
+        """A stale stamp is ignored because the first-parent count already passed it."""
+        self.commit("metadata")
+        self.set_version("3.2.1")
+        self.commit("stale stamp")
+        self.assertEqual(self.version.release_version(self.config)[0], "3.2.11")
+
+    def test_malformed_tracked_version_is_rejected(self):
+        """Corrupt metadata must stop a release instead of restarting its sequence."""
+        self.set_version("latest")
+        self.commit("corrupt")
+        with self.assertRaisesRegex(ValueError, "major.minor.patch"):
+            self.version.release_version(self.config)
+
+    def test_merging_main_stamps_above_both_branches(self):
+        """An older branch merging main must not restore its lower branch count."""
+        self.commit("metadata")
+        self.git("checkout", "-b", "feature")
+        (self.root / "feature").write_text("feature")
+        self.commit("feature")
+        self.git("checkout", "main")
+        self.set_version("3.2.30")
+        self.commit("main moved ahead")
+        self.git("checkout", "feature")
+        self.git("merge", "--no-commit", "--no-ff", "main")
+        self.assertEqual(self.version.release_version(self.config, True)[0], "3.2.31")
+
+    def test_pending_version_exceeds_the_fetched_main(self):
+        """A branch that has not merged main still stamps above the version main records."""
+        self.commit("metadata")
+        self.git("checkout", "-b", "feature")
+        self.git("checkout", "main")
+        self.set_version("3.2.30")
+        self.commit("main moved ahead")
+        self.git("update-ref", "refs/remotes/origin/main", "main")
+        self.git("checkout", "feature")
+        self.assertEqual(self.version.release_version(self.config, True)[0], "3.2.31")
+
+    def test_version_check_requires_a_numeric_increase(self):
+        """Reject equal and lower versions, comparing components as numbers rather than text."""
+        self.commit("metadata")
+        base = self.git("rev-parse", "HEAD")
+        for version in ["3.2.8", "3.2.9", "3.1.99"]:
+            with self.subTest(version=version):
+                self.set_version(version)
+                with self.assertRaisesRegex(ValueError, "must be higher than 3.2.9"):
+                    self.version.require_increase(self.config, base)
+        for version in ["3.2.10", "3.3.0", "4.0.0"]:
+            with self.subTest(version=version):
+                self.version.stamp(self.config, version, 2)
+                self.version.require_increase(self.config, base)
+
+    def test_version_check_covers_every_json_manifest(self):
+        """One stale manifest must fail even when VERSION itself increased."""
+        self.commit("metadata")
+        self.version.stamp(self.config, "3.2.10", 2)
+        (self.root / "package.json").write_text('{"version": "3.2.8"}')
+        with self.assertRaisesRegex(ValueError, "package.json"):
+            self.version.require_increase(self.config, "HEAD")
+
+    def test_version_check_command_leaves_files_unchanged(self):
+        """The CI entrypoint reports a downgrade without restamping the evidence."""
+        self.commit("metadata")
+        self.set_version("3.2.8")
+        with patch("sys.argv", ["version.py", "--require-increase", "HEAD"]):
+            with self.assertRaisesRegex(ValueError, "must be higher"):
+                self.version.main()
+        self.assertEqual((self.root / "VERSION").read_text(), "3.2.8\n")
+
     def test_unrelated_anchor_fails(self):
         """Missing history must not silently restart the release sequence."""
         self.config["anchor"] = "0" * 40

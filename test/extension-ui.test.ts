@@ -96,9 +96,9 @@ describe('extension sidepanel responsive layout integrity', () => {
             result: {
               url: 'https://example.com/very/long/path/to/product-showcase-page?utm_source=audit',
               viewport: { width: 1440, height: 900 },
-              totalSize: 760000,
-              totalSizeFormatted: '742.19 KB',
-              requestCount: 4,
+              totalSize: 780000,
+              totalSizeFormatted: '761.72 KB',
+              requestCount: 5,
               assets: [
                 {
                   url: longAssetUrl,
@@ -127,6 +127,13 @@ describe('extension sidepanel responsive layout integrity', () => {
                   mimeType: 'text/html',
                   statusCode: 200,
                   size: 35000,
+                },
+                {
+                  url: 'https://cdn.example-static-assets.com/fonts/roboto-latin.woff2',
+                  type: 'Font',
+                  mimeType: 'font/woff2',
+                  statusCode: 200,
+                  size: 20000,
                 },
               ],
             },
@@ -261,7 +268,84 @@ describe('extension sidepanel responsive layout integrity', () => {
             `Elements broke container bounds at ${width}px (${colorScheme}): ${audit.overflowingElements.join(', ')}`
           );
         }
+
+        // The panel is dark-only like briananders.com: both schemes render the site palette.
+        const theme = await page.evaluate(() => {
+          const styleOf = (selector: string) => {
+            const element = document.querySelector(selector);
+            if (!element) {
+              throw new Error(`Missing ${selector}`);
+            }
+            return getComputedStyle(element);
+          };
+          const root = styleOf('html');
+          const card = styleOf('.card');
+          const primary = styleOf('#analyze-button');
+          const secondary = styleOf('#copy-export-button');
+          return {
+            canvas: root.backgroundColor,
+            text: root.color,
+            fontFamily: root.fontFamily,
+            cardSurface: card.backgroundColor,
+            cardBorder: card.borderTopColor,
+            cardRadius: card.borderTopLeftRadius,
+            primarySurface: primary.backgroundColor,
+            primaryText: primary.color,
+            primaryRadius: primary.borderTopLeftRadius,
+            secondarySurface: secondary.backgroundColor,
+          };
+        });
+        assert.deepStrictEqual(
+          { ...theme, fontFamily: theme.fontFamily.split(',')[0] },
+          {
+            canvas: 'rgb(33, 33, 33)',
+            text: 'rgb(255, 255, 255)',
+            fontFamily: 'Roboto',
+            cardSurface: 'rgb(45, 45, 45)',
+            cardBorder: 'rgb(117, 117, 117)',
+            cardRadius: '20px',
+            primarySurface: 'rgb(245, 127, 23)',
+            primaryText: 'rgb(33, 33, 33)',
+            primaryRadius: '12px',
+            secondarySurface: 'rgb(66, 66, 66)',
+          },
+          `Side panel must use the briananders.com palette (${colorScheme})`
+        );
       }
+
+      // Part-to-whole bar follows the site's dataviz rule: the four heaviest types take the
+      // orange ordinal ramp in rank order, everything after them is the neutral "other".
+      const rankColors = await page.evaluate(() => {
+        const colorsOf = (selector: string) =>
+          Array.from(document.querySelectorAll<HTMLElement>(selector)).map(
+            (element) => getComputedStyle(element).backgroundColor
+          );
+        return {
+          segments: colorsOf('#weight-bar .weight-segment'),
+          legend: colorsOf('#weight-legend .legend-dot'),
+          groups: colorsOf('#asset-groups .legend-dot'),
+          groupNames: Array.from(document.querySelectorAll('#asset-groups .asset-group-title')).map(
+            (element) => element.textContent
+          ),
+        };
+      });
+      const expectedRankColors = [
+        'rgb(255, 224, 178)',
+        'rgb(255, 167, 38)',
+        'rgb(245, 127, 23)',
+        'rgb(230, 81, 0)',
+        'rgb(117, 117, 117)',
+      ];
+      assert.deepStrictEqual(rankColors.groupNames, [
+        'Image (1 file)',
+        'Script (1 file)',
+        'Stylesheet (1 file)',
+        'Document (1 file)',
+        'Font (1 file)',
+      ]);
+      assert.deepStrictEqual(rankColors.segments, expectedRankColors);
+      assert.deepStrictEqual(rankColors.legend, expectedRankColors);
+      assert.deepStrictEqual(rankColors.groups, expectedRankColors);
 
       // Verify clearing budgets removes the violation alert interactively.
       await page.click('#clear-budgets-button');
