@@ -1,4 +1,4 @@
-import { MAX_VIEWPORT_DIMENSION, MAX_TIMER_MS } from './validation.ts';
+import { MAX_VIEWPORT_DIMENSION, MAX_TIMER_MS, validateHttpUrl } from './validation.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -274,20 +274,14 @@ EXAMPLES
  * Normalize and validate a URL string, prepending https:// when no scheme is provided.
  */
 function normalizeUrl(rawUrl: string): string {
+  let candidate = rawUrl;
+  if (!/^[a-z][a-z0-9+.\-]*:/i.test(rawUrl.trimStart())) candidate = `https://${rawUrl}`;
   try {
-    new URL(rawUrl);
-    return rawUrl;
+    validateHttpUrl(candidate);
+    return candidate;
   } catch {
-    if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
-      const candidateUrl = `https://${rawUrl}`;
-      try {
-        new URL(candidateUrl);
-        return candidateUrl;
-      } catch {
-        throw new CliValidationError(`Error: "${candidateUrl}" is not a valid URL.`);
-      }
-    }
-    throw new CliValidationError(`Error: "${rawUrl}" is not a valid URL.`);
+    // Invalid input can itself contain credentials. Do not echo it into CI logs.
+    throw new CliValidationError('Error: Provide a valid HTTP or HTTPS URL without credentials.');
   }
 }
 
@@ -404,7 +398,18 @@ export function formatOutput(result: AnalyzeResult, format: OutputFormat): strin
  */
 export function writeOutputFile(outputTarget: string, content: string): string {
   const resolvedPath = path.resolve(outputTarget);
-  fs.writeFileSync(resolvedPath, `${content}\n`, 'utf-8');
+  const existing = fs.lstatSync(resolvedPath, { throwIfNoEntry: false });
+  if (existing && !existing.isFile()) throw new Error('Report destination must be a regular file.');
+
+  // Keep report URLs private while writing and publish only the completed file.
+  const staging = fs.mkdtempSync(path.join(path.dirname(resolvedPath), '.pageweight-'));
+  try {
+    const report = path.join(staging, 'report');
+    fs.writeFileSync(report, `${content}\n`, { flag: 'wx', mode: 0o600 });
+    fs.renameSync(report, resolvedPath);
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
   return resolvedPath;
 }
 

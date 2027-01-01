@@ -38,7 +38,9 @@ node src/bin/pageweight.ts https://example.com 1440
 
 - Keep measurement logic in `src/network.ts` so the CLI and extension report the same totals.
 - Fail a scan that exceeds 10,000 requests. Never report a partial total.
-- Accept only HTTP(S) targets.
+- Leave the Chromium sandbox enabled.
+- Accept only HTTP(S) targets without embedded credentials.
+- Write output through a private temporary file and refuse symlinks and directories. Neutralize formula-like values in CSV.
 - Chrome and Edge get store ZIPs. Firefox and Safari builds are placeholders.
 - Node coverage floors for `src/` are 95% lines, 90% branches and 95% functions.
 

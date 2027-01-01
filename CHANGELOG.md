@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Chromium now runs with its sandbox enabled. Hosts that cannot sandbox it must be reconfigured before scanning.
+- Scan targets with an embedded username or password are rejected, and CLI errors no longer repeat the invalid URL.
+- CSV exports prefix formula-like URL values with an apostrophe.
+- `--output` writes owner-only files, resets permissions when replacing a report, and refuses symlinks, directories and special files.
 - Extension builds now output to `dist-extension/<target>/` instead of `dist-extension/`.
 - TypeScript extension compilation uses intermediate `dist-extension-compiled/` directory.
 - Git hooks moved from `.githooks/` to `scripts/hooks/`.

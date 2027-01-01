@@ -164,3 +164,62 @@ describe('CLI export and metadata helpers', () => {
     assert.strictEqual(await runCli(['node', 'pageweight']), 1);
   });
 });
+
+describe('private report handling', () => {
+  it('rejects user information before printing a target or launching the browser', () => {
+    for (const value of ['https://reader@example.org/', 'https://:placeholder@example.org/', 'file:///tmp/page', 'https://reader@']) {
+      const parsed = parseArgs(['node', 'pageweight', value, '360']);
+      assert.throws(() => validateOptions(parsed), (error: unknown) =>
+        error instanceof CliValidationError && !/reader|placeholder/.test(error.message));
+    }
+  });
+
+  it('refuses symlinks and replaces normal reports privately without modifying linked files', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pageweight-report-'));
+    try {
+      const original = path.join(folder, 'original');
+      const output = path.join(folder, 'report');
+      fs.writeFileSync(original, 'keep');
+      fs.symlinkSync(original, output);
+      assert.throws(() => writeOutputFile(output, 'report'), /regular file/);
+      fs.unlinkSync(output);
+      fs.linkSync(original, output);
+      writeOutputFile(output, 'replaced');
+      assert.equal(fs.readFileSync(original, 'utf8'), 'keep');
+      assert.equal(fs.readFileSync(output, 'utf8'), 'replaced\n');
+      if (process.platform !== 'win32') assert.equal(fs.statSync(output).mode & 0o077, 0);
+      assert.deepEqual(fs.readdirSync(folder).sort(), ['original', 'report']);
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a directory destination without changing its contents or leaving staging files', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pageweight-report-'));
+    try {
+      const output = path.join(folder, 'reports');
+      fs.mkdirSync(output);
+      fs.writeFileSync(path.join(output, 'existing'), 'keep');
+      assert.throws(() => writeOutputFile(output, 'report'), /regular file/);
+      assert.equal(fs.readFileSync(path.join(output, 'existing'), 'utf8'), 'keep');
+      assert.deepEqual(fs.readdirSync(output), ['existing']);
+      assert.deepEqual(fs.readdirSync(folder), ['reports']);
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it('leaves the old report intact and removes private staging files when publication fails', context => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pageweight-report-'));
+    try {
+      const output = path.join(folder, 'report');
+      fs.writeFileSync(output, 'keep');
+      context.mock.method(fs, 'renameSync', () => { throw new Error('rename denied'); });
+      assert.throws(() => writeOutputFile(output, 'partial'), /rename denied/);
+      assert.equal(fs.readFileSync(output, 'utf8'), 'keep');
+      assert.deepEqual(fs.readdirSync(folder), ['report']);
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});

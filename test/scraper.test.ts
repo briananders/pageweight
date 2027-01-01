@@ -175,3 +175,71 @@ describe('bounded browser resource lifecycle', () => {
     }
   });
 });
+
+describe('browser isolation and lifecycle', () => {
+  it('leaves Chromium sandboxing enabled and always closes a failed session', async context => {
+    const { default: puppeteer } = await import('puppeteer');
+    const closed = context.mock.fn(async () => {});
+    const launch = context.mock.method(puppeteer, 'launch', async () => ({
+      newPage: async () => { throw new Error('page unavailable'); },
+      close: closed,
+    }));
+    await assert.rejects(analyze({ url: 'https://example.org', width: 360 }), /page unavailable/);
+    assert.equal(closed.mock.callCount(), 1);
+    const options = launch.mock.calls[0]?.arguments[0];
+    assert.doesNotMatch(JSON.stringify(options), /--no-sandbox|--disable-setuid-sandbox/);
+  });
+
+  it('rejects credentials before launching Chromium', async context => {
+    const { default: puppeteer } = await import('puppeteer');
+    const launch = context.mock.method(puppeteer, 'launch', async () => { throw new Error('launched'); });
+    await assert.rejects(analyze({ url: 'https://reader@example.org', width: 360 }), /credentials/i);
+    assert.equal(launch.mock.callCount(), 0);
+  });
+});
+
+// Drive the real CLI and event handlers without binding a socket or requiring a display.
+describe('offline scan lifecycle', () => {
+  it('exports completed responses, checks budgets and closes each browser exactly once', async context => {
+    const { default: puppeteer } = await import('puppeteer');
+    const { EventEmitter } = await import('node:events');
+    const closed = context.mock.fn(async () => {});
+    const evaluate = context.mock.fn(async () => {});
+    context.mock.method(puppeteer, 'launch', async () => {
+      const session = Object.assign(new EventEmitter(), { send: async () => {} });
+      return {
+        close: closed,
+        newPage: async () => ({
+          setViewport: async () => {},
+          createCDPSession: async () => session,
+          evaluate,
+          goto: async () => {
+            for (const requestId of ['asset', 'missing']) {
+              session.emit('Network.responseReceived', {
+                requestId, response: { url: 'https://example.org/' + requestId, mimeType: 'text/plain' },
+              });
+            }
+            session.emit('Network.loadingFinished', { requestId: 'asset', encodedDataLength: 123 });
+            session.emit('Network.loadingFailed', { requestId: 'missing' });
+          },
+        }),
+      };
+    });
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pageweight-offline-'));
+    try {
+      const result = await analyze({ url: 'https://example.org', width: 600, waitAfterScroll: 1 });
+      assert.equal(result.assets[1]?.error, 'Failed to load');
+      assert.equal(result.totalSize, 123);
+      assert.equal(evaluate.mock.callCount(), 1);
+      const target = path.join(folder, 'scan.json');
+      const args = ['node', 'pageweight', 'example.org', '600', '--no-scroll', '--format=json', '--output', target, '--budget'];
+      assert.equal(await runCli([...args, '123B']), 0);
+      assert.equal(await runCli([...args, '122B']), 1);
+      assert.equal(JSON.parse(fs.readFileSync(target, 'utf8')).summary.totalSize, 123);
+      assert.equal(evaluate.mock.callCount(), 1);
+      assert.equal(closed.mock.callCount(), 3);
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
