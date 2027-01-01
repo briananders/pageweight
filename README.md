@@ -12,7 +12,7 @@ A Node.js CLI tool and TypeScript library that measures the total weight of a we
 - [Output](#output)
 - [Page Weight Budgets](#page-weight-budgets)
 - [Programmatic API](#programmatic-api)
-- [Chrome Extension](#chrome-extension)
+- [Browser Extension](#browser-extension)
 - [Development](#development)
 - [Contributing](#contributing)
 - [License](#license)
@@ -34,6 +34,8 @@ A Node.js CLI tool and TypeScript library that measures the total weight of a we
 
 - **Node.js** v26 LTS or later (see `.nvmrc`)
 - **npm** (bundled with Node.js)
+
+Run the CLI as a non-root user on a host that supports [Chromium sandboxing](https://pptr.dev/troubleshooting#setting-up-chrome-linux-sandbox). Pageweight leaves the browser sandbox enabled. If Chrome reports no usable sandbox, fix the runner configuration before scanning pages.
 
 Puppeteer requires a compatible Chromium binary. If your npm version restricts install scripts, run `npx puppeteer browsers install chrome` after installing dependencies.
 
@@ -83,6 +85,10 @@ npx @briananders/pageweight <url> <viewport-width>
 ```
 pageweight <url> <viewport-width> [options]
 ```
+
+Scan trusted targets. The CLI and library reject non-HTTP(S) targets and embedded usernames or passwords. A page can still request resources reachable from the browser's network. Avoid exposing the scanner as a public URL submission endpoint.
+
+Reports and console output can contain complete URLs, including private paths and signed query parameters. Review them before posting CI logs or sharing exports. The CLI stages file output beside the destination with owner-only permissions on POSIX systems and renames it after writing. Existing regular files are replaced. Symlinks and directories are refused.
 
 ### Arguments
 
@@ -257,7 +263,7 @@ Structured JSON with full metadata including per-group totals and a summary:
 
 ### CSV
 
-Comma-separated values with columns: `type`, `url`, `size_bytes`, `size_formatted`.
+The CSV columns are `type`, `url`, `size_bytes` and `size_formatted`. CSV output quotes URL cells, doubles embedded quotes and adds an apostrophe to formula-like values. Spreadsheet import and re-save behavior varies. Use JSON when a consumer needs the original value.
 
 ## Page Weight Budgets
 
@@ -447,7 +453,7 @@ The codebase is written in strict TypeScript under `src/` (CLI/library) and `ext
 - `manifests/<browser>.json` — Per-browser manifest overlays
 - `extension/src/service-worker.ts` — MV3 service worker running CDP scans over port messaging
 - `extension/src/sidepanel.ts` — Side panel controller for budgets, breakdown visualization, and export
-- `extension/src/collector.ts` — Shared CDP network event collector for the extension
+- `src/network.ts` — Shared CDP collector used by both the scraper and `extension/src/collector.ts`
 - `extension/sidepanel/` — Responsive light/dark HTML and CSS for the side panel
 - `scripts/lib/` — Multi-browser build library (targets, paths, manifest merging, packaging)
 
