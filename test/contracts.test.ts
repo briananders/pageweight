@@ -136,3 +136,13 @@ describe('optional budget compatibility', () => {
     assert.deepEqual(checkBudgets([], { total: null, image: undefined }), []);
   });
 });
+
+describe('spreadsheet exports', () => {
+  it('treats formula-like cells as text without changing the input or JSON', () => {
+    for (const url of ['=2+2', '  +1', '-1', '@sum', '\t＝1', '＋1', '－1', '＠a']) {
+      const assets: Asset[] = [{ url, type: 'Script', size: 10 }];
+      assert.ok(formatCSV(assets).includes(`,"'${url}",`));
+      assert.equal(JSON.parse(formatJSON(assets)).groups.Script.assets[0].url, url);
+    }
+  });
+});

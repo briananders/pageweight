@@ -151,7 +151,10 @@ export function formatCSV(assets: readonly Asset[]): string {
   for (const type of sortedTypes) {
     const items = grouped[type] ?? [];
     for (const item of items) {
-      const escapedUrl = `"${item.url.replace(/"/g, '""')}"`;
+      // Quoting alone still lets spreadsheets interpret formula-like asset labels.
+      let cell = item.url;
+      if (/^\s*[=+@＝＋＠－-]/u.test(cell)) cell = "'" + cell;
+      const escapedUrl = `"${cell.replace(/"/g, '""')}"`;
       lines.push(`${type},${escapedUrl},${item.size},${formatBytes(item.size)}`);
     }
   }

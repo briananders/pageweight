@@ -40,6 +40,9 @@ export function validateHttpUrl(value: string): void {
   } catch {
     throw new TypeError('URL must be a valid HTTP or HTTPS address.');
   }
+  if (parsed.username || parsed.password) {
+    throw new TypeError('URL credentials are not allowed in reports.');
+  }
   if (!['http:', 'https:'].includes(parsed.protocol)) {
     throw new TypeError('URL must use HTTP or HTTPS.');
   }

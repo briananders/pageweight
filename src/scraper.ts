@@ -87,7 +87,6 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalyzeResult> {
 
   const browser = await puppeteer.launch({
     headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
 
   try {

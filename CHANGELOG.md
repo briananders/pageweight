@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Side panel restyled with the briananders.com design system: site tokens (dark `#212121` canvas, `#F57F17` orange primary, 12px/20px radii, 4px spacing, 44px controls), dark-only like the site.
 - Weight breakdown colors now mark rank (orange ordinal ramp for the four heaviest types, neutral for the rest) instead of a fixed ten-hue palette per type.
 - Store screenshots renamed to `screenshot-1-report-1280x800.png` and `screenshot-2-budgets-1280x800.png`; the promo tile uses the site palette.
+- Chromium now runs with its sandbox enabled. Hosts that cannot sandbox it must be reconfigured before scanning.
+- Scan targets with an embedded username or password are rejected, and CLI errors no longer repeat the invalid URL.
+- CSV exports prefix formula-like URL values with an apostrophe.
+- `--output` writes owner-only files, resets permissions when replacing a report, and refuses symlinks, directories and special files.
 - Extension builds now output to `dist-extension/<target>/` instead of `dist-extension/`.
 - TypeScript extension compilation uses intermediate `dist-extension-compiled/` directory.
 - Git hooks moved from `.githooks/` to `scripts/hooks/`.
