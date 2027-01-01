@@ -10,6 +10,10 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 -B -m unittest discover -s scripts/release-tests -v
+      # Check the committed files before the next step restamps them.
+      - name: Require a higher version than the target branch
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/version.py --require-increase "origin/$GITHUB_BASE_REF"
       - run: python3 scripts/version.py
 
   tag:

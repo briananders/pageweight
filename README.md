@@ -527,7 +527,7 @@ Please open an [issue](https://github.com/briananders/pageweight/issues) first i
 
 This project is licensed under the [ISC License](https://opensource.org/licenses/ISC).
 
-Versioning and automated deployment are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Git hooks are installed automatically via `npm install` (the `prepare` script sets `core.hooksPath` to `scripts/hooks/`). Tested main commits publish through `.github/workflows/publish.yml` once the documented account and runner prerequisites are configured.
+Versioning and automated deployment are documented in [DEPLOYMENT.md](DEPLOYMENT.md). Version numbers only go up, and CI rejects a pull request whose version is not higher than its target branch. Git hooks are installed automatically via `npm install` (the `prepare` script sets `core.hooksPath` to `scripts/hooks/`). Tested main commits publish through `.github/workflows/publish.yml` once the documented account and runner prerequisites are configured.
 
 
 The required local, CI and exact-revision publishing gate is `bash scripts/check.sh`. AGENTS.md requires regression-first TDD, descriptive function comments, simple domain names, preserved assertions, and current README.md and MEMORY.md. The source gate rejects uncommented named functions and requires both documents in a code-changing diff; it checks presence, not the truth of documentation or comment quality. Hooks install automatically via `npm install`; manual setup is `python3 scripts/version.py --install`. Use `QUALITY_BASE=<base-commit> bash scripts/check.sh` to check documentation continuity for a revision range. Keep coverage floors intact and add meaningful failure and output assertions when changing behavior.
