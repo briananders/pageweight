@@ -35,7 +35,7 @@ A Node.js CLI tool and TypeScript library that measures the total weight of a we
 - **Node.js** v26 LTS or later (see `.nvmrc`)
 - **npm** (bundled with Node.js)
 
-Run the CLI as a non-root user on a host that supports [Chromium sandboxing](https://pptr.dev/troubleshooting#setting-up-chrome-linux-sandbox). Pageweight leaves the browser sandbox enabled. If Chrome reports no usable sandbox, fix the runner configuration before scanning pages.
+Run the CLI as a non-root user on a host that supports [Chromium sandboxing](https://pptr.dev/troubleshooting#setting-up-chrome-linux-sandbox). Pageweight leaves the browser sandbox enabled. If Chrome reports no usable sandbox, fix the runner configuration before scanning pages. On disposable Ubuntu CI runners such as GitHub Actions, run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` first.
 
 Puppeteer requires a compatible Chromium binary. If your npm version restricts install scripts, run `npx puppeteer browsers install chrome` after installing dependencies.
 

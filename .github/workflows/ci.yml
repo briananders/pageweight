@@ -30,6 +30,10 @@ jobs:
       - name: Install Chromium for Puppeteer
         run: npx puppeteer browsers install chrome
 
+      # Ubuntu's AppArmor policy blocks the namespaces Chromium's sandbox needs.
+      - name: Allow the Chromium sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Typecheck
         run: npm run typecheck
 

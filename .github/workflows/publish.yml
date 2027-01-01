@@ -31,6 +31,9 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Verify release automation
         run: python3 -B -m unittest discover -s scripts/release-tests -v
+      # Ubuntu's AppArmor policy blocks the namespaces Chromium's sandbox needs.
+      - name: Allow the Chromium sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Publish every incoming commit
         run: python3 scripts/release.py
         env:

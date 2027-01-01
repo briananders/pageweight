@@ -70,5 +70,20 @@ class DependencyGateTests(unittest.TestCase):
             self.assertFalse(sentinel.exists())
 
 
+class BrowserWorkflowTests(unittest.TestCase):
+    """Linux runners must support the Chromium sandbox that the scraper leaves enabled."""
+
+    def test_runners_allow_the_sandbox_before_browser_tests(self):
+        """Require namespace setup before each workflow command that launches Chromium."""
+        setup = "run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0"
+        workflows = SCRIPT.parents[1] / ".github" / "workflows"
+        for filename, command in [("ci.yml", "run: npm test"), ("quality.yml", "run: bash scripts/check.sh"), ("release.yml", "run: npm test"), ("publish.yml", "run: python3 scripts/release.py")]:
+            with self.subTest(filename=filename):
+                content = (workflows / filename).read_text()
+                self.assertIn(setup, content)
+                self.assertIn(command, content)
+                self.assertLess(content.index(setup), content.index(command))
+
+
 if __name__ == "__main__":
     unittest.main()
